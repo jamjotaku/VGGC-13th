@@ -7,6 +7,7 @@
  *   - サークル一覧!A1:I
  *   - 商品明細!A1:A（配置のみ）と 商品明細!K1:N（照合列の空き確認のみ）
  *   - マスタ_語彙!A1:E
+ *   - 運用ルール!A1:D
  * および画像退避先(Drive)のファイルのみ。
  */
 
@@ -97,7 +98,29 @@ function main() {
     }
   }
 
-  // 4. 対象サークルを抽出して Drive 画像をダウンロード
+  // 4. 運用ルールを読む
+  const ruleRows = readSheetRange('運用ルール!A1:D50');
+  const ruleHeaders = ruleRows[0] || [];
+  const rIdx = {
+    no: ruleHeaders.indexOf('No.'),
+    title: ruleHeaders.indexOf('項目'),
+    rule: ruleHeaders.indexOf('ルール'),
+    target: ruleHeaders.indexOf('適用先'),
+  };
+  const rules = [];
+  for (let r = 1; r < ruleRows.length; r++) {
+    const row = ruleRows[r] || [];
+    const text = String(row[rIdx.rule] ?? '').trim();
+    if (!text) continue;
+    rules.push({
+      no: String(row[rIdx.no] ?? '').trim(),
+      title: String(row[rIdx.title] ?? '').trim(),
+      rule: text,
+      target: String(row[rIdx.target] ?? '').trim(),
+    });
+  }
+
+  // 5. 対象サークルを抽出して Drive 画像をダウンロード
   const targets = [];
   for (let r = 1; r < circleRows.length; r++) {
     const row = circleRows[r] || [];
@@ -143,6 +166,7 @@ function main() {
     generatedAt: new Date().toISOString(),
     blindMaskingNote: '転記列(商品明細!B:I)は未取得です',
     vocabulary: vocab,
+    rules,
     targets,
   };
 

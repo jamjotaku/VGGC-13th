@@ -5,13 +5,14 @@ VGGC13th_転記キュー（スプレッドシート ID: `1F0k0vAMxXQQyVkBTlfB3lU
 
 ## ファイル構成
 - `common.mjs`: 共通 CLI ラッパー（`gsheets` / `gdrive`）・正規化・タグパース処理
-- `fetch_blind_inputs.mjs`: ブラインド入力取得スクリプト（Drive 画像ダウンロード＋マスタ語彙取得）
+- `fetch_blind_inputs.mjs`: ブラインド入力取得スクリプト（Drive 画像ダウンロード＋マスタ語彙＋運用ルール取得）
 - `write_reconcile_results.mjs`: 照合結果書き込みスクリプト（`照合_*` 列 K〜N のみ更新）
 - `run_diff.mjs`: 機械的 Diff スクリプト（転記列と照合列を比較し `Diff` 列 O のみ更新）
 
 ## ブラインド性の担保
 `fetch_blind_inputs.mjs` は `商品明細` シートの **A列（配置）と K〜N列（照合列の空き確認）のみ** を読み取り、
 転記列（B〜I列：品目名・価格・note・characters・units・goods_types・attributes・低確信フラグ）には一切アクセスしません。
+判断材料として取得するのは Drive 画像、`マスタ_語彙` シート、および `運用ルール` シートのみです。
 
 ## 実行手順
 

@@ -7,16 +7,18 @@ $SPREADSHEET_ID = "1F0k0vAMxXQQyVkBTlfB3lUsZB1av_vewlA8S8hMRBQg"
 $imagesDir = Join-Path $WorkDir "images"
 New-Item -ItemType Directory -Force -Path $imagesDir | Out-Null
 
-# 転記列(B〜I)は一切読み取らず、サークル一覧・A列・K〜N列・マスタ_語彙のみ取得
+# 転記列(B〜I)は一切読み取らず、サークル一覧・A列・K〜N列・マスタ_語彙・運用ルールのみ取得
 $circlesPath = Join-Path $WorkDir "circles.json"
 $spacesPath  = Join-Path $WorkDir "items_spaces.json"
 $reconPath   = Join-Path $WorkDir "items_recon.json"
 $vocabPath   = Join-Path $WorkDir "vocab.json"
+$rulesPath   = Join-Path $WorkDir "rules.json"
 
 gsheets readonly read $SPREADSHEET_ID "サークル一覧!A1:I500" --json | Set-Content -Encoding UTF8 $circlesPath
 gsheets readonly read $SPREADSHEET_ID "商品明細!A1:A3000" --json | Set-Content -Encoding UTF8 $spacesPath
 gsheets readonly read $SPREADSHEET_ID "商品明細!K1:N3000" --json | Set-Content -Encoding UTF8 $reconPath
 gsheets readonly read $SPREADSHEET_ID "マスタ_語彙!A1:E100" --json | Set-Content -Encoding UTF8 $vocabPath
+gsheets readonly read $SPREADSHEET_ID "運用ルール!A1:D50" --json | Set-Content -Encoding UTF8 $rulesPath
 
 # Drive 画像のダウンロードリストを Node で抽出
 $dlListPath = Join-Path $WorkDir "download_list.json"
