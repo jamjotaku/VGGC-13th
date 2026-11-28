@@ -9,3 +9,6 @@ scripts/*
 !scripts/test-route-graph.js
 !scripts/archive-vggc12th.js
 !scripts/reset-to-shell.js
+!scripts/reconcile/
+!scripts/reconcile/**
+tmp_reconcile/
