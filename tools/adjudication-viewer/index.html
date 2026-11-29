@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VGGC13th 裁定者専用ビューア (ローカル専用 v1)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --panel: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-soft: #dbeafe;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --ok: #16a34a;
+      --ok-soft: #dcfce7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      justify-content: space-between;
+      border-bottom: 1px solid #334155;
+    }
+    .brand { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+    .badge-local { background: #334155; color: #93c5fd; font-size: 11px; padding: 2px 8px; border-radius: 999px; }
+    .meta-bar { font-size: 12px; color: #cbd5e1; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .toolbar {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .toolbar-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+    .btn:hover { background: #f8fafc; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-danger { color: var(--danger); border-color: #fecaca; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    label.file-btn { position: relative; overflow: hidden; }
+    label.file-btn input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .toggle-label { font-size: 13px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 230px minmax(320px, 42%) 1fr;
+      min-height: 0;
+    }
+    .sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 8px;
+    }
+    .circle-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .circle-btn:hover { background: #f8fafc; }
+    .circle-btn.active { background: var(--primary-soft); border-color: #93c5fd; }
+    .circle-btn-top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 13px; }
+    .circle-btn-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pill { font-size: 11px; padding: 1px 6px; border-radius: 999px; font-weight: 600; }
+    .pill-danger { background: var(--danger-soft); color: var(--danger); }
+    .pill-ok { background: var(--ok-soft); color: var(--ok); }
+    .pill-warn { background: var(--warn-soft); color: var(--warn); }
+    .pill-muted { background: #e2e8f0; color: #475569; }
+
+    .image-pane {
+      background: #1e293b;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      border-right: 1px solid var(--border);
+    }
+    .image-tabs {
+      padding: 8px 10px;
+      background: #0f172a;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+      border-bottom: 1px solid #334155;
+    }
+    .img-tab {
+      background: #334155;
+      color: #e2e8f0;
+      border: none;
+      border-radius: 5px;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .img-tab.active { background: var(--primary); color: #fff; }
+    .image-stage {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 12px;
+    }
+    .image-stage img {
+      max-width: 100%;
+      border-radius: 6px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+      transform-origin: top center;
+      cursor: zoom-in;
+    }
+    .image-stage img.zoomed {
+      max-width: none;
+      width: 160%;
+      cursor: zoom-out;
+    }
+    .image-footer {
+      padding: 6px 10px;
+      background: #0f172a;
+      font-size: 11px;
+      color: #94a3b8;
+      border-top: 1px solid #334155;
+      word-break: break-all;
+    }
+
+    .detail-pane {
+      overflow-y: auto;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .circle-header-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .circle-title { font-size: 16px; font-weight: 700; }
+    .circle-links { font-size: 12px; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; }
+    .circle-links a { color: var(--primary); text-decoration: none; }
+    .circle-links a:hover { text-decoration: underline; }
+
+    .item-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .item-card.has-issue { border-left: 4px solid var(--danger); }
+    .item-card.is-ok { border-left: 4px solid var(--ok); }
+    .item-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .status-badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .diff-banner {
+      background: var(--danger-soft);
+      color: #991b1b;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      white-space: pre-wrap;
+    }
+    .gas-banner {
+      background: var(--warn-soft);
+      color: #92400e;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    table.compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    table.compare-table th, table.compare-table td {
+      border: 1px solid #e2e8f0;
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    table.compare-table th { background: #f8fafc; width: 110px; color: var(--muted); font-weight: 600; }
+    tr.field-diff td { background: #fff1f2; font-weight: 600; color: #9f1239; }
+    .extra-meta { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 12px; }
+
+    .decision-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .decision-radios { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .decision-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .decision-chip.selected-src { background: #dbeafe; border-color: #3b82f6; font-weight: 700; }
+    .decision-chip.selected-rec { background: #dcfce7; border-color: #16a34a; font-weight: 700; }
+    .decision-chip.selected-fix { background: #fef3c7; border-color: #d97706; font-weight: 700; }
+    .corrected-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(180px, 1fr));
+      gap: 8px;
+      padding-top: 4px;
+    }
+    .field-input { display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+    .field-input input, .note-input {
+      width: 100%;
+      padding: 5px 8px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 13px;
+    }
+    .ok-collapse-bar {
+      background: #f8fafc;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .empty-state {
+      margin: auto;
+      text-align: center;
+      color: var(--muted);
+      padding: 32px;
+      max-width: 520px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>VGGC13th 裁定者専用ビューア</span>
+      <span class="badge-local">ローカル専用 v1 / 外部送信なし</span>
+    </div>
+    <div class="meta-bar">
+      <span id="exportedAtDisplay">スナップショット未読込</span>
+      <span id="imageCountDisplay">画像: 0件</span>
+      <span id="decisionProgressDisplay">決定済み: 0件</span>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="toolbar-group">
+      <label class="btn file-btn">
+        1. スナップショット JSON を開く
+        <input id="snapshotInput" type="file" accept=".json,application/json" />
+      </label>
+      <label class="btn file-btn">
+        2. 画像フォルダを選択 (images/)
+        <input id="imagesDirInput" type="file" webkitdirectory directory multiple />
+      </label>
+      <label class="btn file-btn">
+        (または画像複数選択)
+        <input id="imagesFilesInput" type="file" accept="image/*" multiple />
+      </label>
+    </div>
+    <div class="toolbar-group">
+      <label class="toggle-label">
+        <input id="onlyAdjudicationToggle" type="checkbox" />
+        要裁定のみ表示
+      </label>
+      <button id="prevCircleBtn" class="btn" disabled>← 前へ</button>
+      <button id="nextCircleBtn" class="btn" disabled>次へ →</button>
+      <button id="clearDecisionsBtn" class="btn btn-danger" disabled>決定をリセット</button>
+      <button id="exportJsonBtn" class="btn btn-primary" disabled>決定 JSON をダウンロード</button>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <aside id="circleList" class="sidebar">
+      <div class="empty-state" style="padding:16px;font-size:12px;">
+        上の「1. スナップショット JSON を開く」から<br><code>viewer_snapshot_*.json</code> を選択してください。
+      </div>
+    </aside>
+
+    <section class="image-pane">
+      <div id="imageTabs" class="image-tabs">
+        <span style="font-size:12px;color:#94a3b8;">お品書き画像</span>
+      </div>
+      <div id="imageStage" class="image-stage">
+        <div style="color:#94a3b8;font-size:13px;margin:auto;text-align:center;">
+          サークルを選択するとここに画像が表示されます。<br>画像をクリックすると拡大／縮小します。
+        </div>
+      </div>
+      <div id="imageFooter" class="image-footer">画像未選択</div>
+    </section>
+
+    <main id="detailPane" class="detail-pane">
+      <div class="empty-state">
+        <h3>使い方</h3>
+        <p style="font-size:13px;line-height:1.7;">
+          1. GAS バックアップまたは試作用スナップショット JSON（<code>viewer_snapshot_*.json</code>）を読み込みます。<br>
+          2. <code>scripts/reconcile/</code> がダウンロードしたローカル画像フォルダを選択します。<br>
+          3. 不一致（Diff）・機械検証（GAS）のハイライトを見ながら「転記採用／照合採用／手修正」を選び、最後に決定 JSON をダウンロードします。
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    (function () {
+      const core = window.AdjudicationCore;
+      const state = {
+        dataset: null,
+        selectedSpace: null,
+        selectedImgIdx: 0,
+        onlyAdjudication: false,
+        showOkRowsBySpace: {},
+        imageFiles: [],
+        objectUrls: new Map(),
+        decisions: {}, // itemKey -> { decision, corrected, note }
+      };
+
+      const el = {
+        exportedAtDisplay: document.getElementById('exportedAtDisplay'),
+        imageCountDisplay: document.getElementById('imageCountDisplay'),
+        decisionProgressDisplay: document.getElementById('decisionProgressDisplay'),
+        snapshotInput: document.getElementById('snapshotInput'),
+        imagesDirInput: document.getElementById('imagesDirInput'),
+        imagesFilesInput: document.getElementById('imagesFilesInput'),
+        onlyAdjudicationToggle: document.getElementById('onlyAdjudicationToggle'),
+        prevCircleBtn: document.getElementById('prevCircleBtn'),
+        nextCircleBtn: document.getElementById('nextCircleBtn'),
+        clearDecisionsBtn: document.getElementById('clearDecisionsBtn'),
+        exportJsonBtn: document.getElementById('exportJsonBtn'),
+        circleList: document.getElementById('circleList'),
+        imageTabs: document.getElementById('imageTabs'),
+        imageStage: document.getElementById('imageStage'),
+        imageFooter: document.getElementById('imageFooter'),
+        detailPane: document.getElementById('detailPane'),
+      };
+
+      function storageKey() {
+        return `vggc13_adjudication_v1::${state.dataset?.exportedAt || 'default'}`;
+      }
+
+      function saveDecisionsToStorage() {
+        try {
+          localStorage.setItem(storageKey(), JSON.stringify(state.decisions));
+        } catch {
+          // ignore storage errors
+        }
+      }
+
+      function loadDecisionsFromStorage() {
+        try {
+          const raw = localStorage.getItem(storageKey());
+          state.decisions = raw ? JSON.parse(raw) : {};
+        } catch {
+          state.decisions = {};
+        }
+      }
+
+      function getFilteredCircles() {
+        if (!state.dataset) return [];
+        if (!state.onlyAdjudication) return state.dataset.circles;
+        return state.dataset.circles.filter((c) => c.issueCount > 0);
+      }
+
+      function getObjectUrl(file) {
+        if (!file) return null;
+        if (!state.objectUrls.has(file)) {
+          state.objectUrls.set(file, URL.createObjectURL(file));
+        }
+        return state.objectUrls.get(file);
+      }
+
+      function updateHeaderMeta() {
+        if (!state.dataset) {
+          el.exportedAtDisplay.textContent = 'スナップショット未読込';
+          el.decisionProgressDisplay.textContent = '決定済み: 0件';
+          el.exportJsonBtn.disabled = true;
+          el.clearDecisionsBtn.disabled = true;
+          return;
+        }
+        el.exportedAtDisplay.textContent = `exportedAt: ${state.dataset.exportedAt || '(不明)'}`;
+        const totalItems = state.dataset.circles.reduce((s, c) => s + c.items.length, 0);
+        const decidedCount = core.buildDecisionExport(state.dataset.circles, state.decisions).length;
+        el.decisionProgressDisplay.textContent = `決定済み: ${decidedCount} / ${totalItems} 件`;
+        el.exportJsonBtn.disabled = false;
+        el.clearDecisionsBtn.disabled = false;
+      }
+
+      function renderSidebar() {
+        const circles = getFilteredCircles();
+        if (!state.dataset) return;
+        if (circles.length === 0) {
+          el.circleList.innerHTML = '<div class="empty-state" style="padding:16px;font-size:12px;">表示対象のサークルがありません。</div>';
+          el.prevCircleBtn.disabled = true;
+          el.nextCircleBtn.disabled = true;
+          return;
+        }
+
+        if (!circles.some((c) => c.space === state.selectedSpace)) {
+          state.selectedSpace = circles[0].space;
+          state.selectedImgIdx = 0;
+        }
+
+        const idx = circles.findIndex((c) => c.space === state.selectedSpace);
+        el.prevCircleBtn.disabled = idx <= 0;
+        el.nextCircleBtn.disabled = idx >= circles.length - 1;
+
+        el.circleList.innerHTML = '';
+        for (const c of circles) {
+          const btn = document.createElement('button');
+          btn.className = 'circle-btn' + (c.space === state.selectedSpace ? ' active' : '');
+          const pillHtml =
+            c.items.length === 0
+              ? '<span class="pill pill-muted">0品目</span>'
+              : c.issueCount > 0
+                ? `<span class="pill pill-danger">要裁定 ${c.issueCount}</span>`
+                : '<span class="pill pill-ok">全一致</span>';
+
+          btn.innerHTML = `
+            <div class="circle-btn-top">
+              <span>${escapeHtml(c.space)}</span>
+              ${pillHtml}
+            </div>
+            <div class="circle-btn-sub">${escapeHtml(c['サークル名'] || '(名称なし)')} (${escapeHtml(c['ステータス'] || '-')})</div>
+          `;
+          btn.addEventListener('click', () => {
+            state.selectedSpace = c.space;
+            state.selectedImgIdx = 0;
+            renderAll();
+          });
+          el.circleList.appendChild(btn);
+        }
+      }
+
+      function renderImages(circle) {
+        if (!circle) return;
+        const matchedList = core.matchCircleImages(circle['画像退避先(Drive)'], circle.space, state.imageFiles);
+        el.imageTabs.innerHTML = '';
+
+        if (matchedList.length === 0) {
+          el.imageTabs.innerHTML = '<span style="font-size:12px;color:#94a3b8;">お品書き画像URLなし</span>';
+          el.imageStage.innerHTML = '<div style="color:#94a3b8;font-size:13px;margin:auto;">画像退避先(Drive) が登録されていません。</div>';
+          el.imageFooter.textContent = '-';
+          return;
+        }
+
+        if (state.selectedImgIdx >= matchedList.length) state.selectedImgIdx = 0;
+
+        matchedList.forEach((m, i) => {
+          const tab = document.createElement('button');
+          tab.className = 'img-tab' + (i === state.selectedImgIdx ? ' active' : '');
+          tab.textContent = `画像 ${m.index}${m.matched ? '' : ' (未読込)'}`;
+          tab.addEventListener('click', () => {
+            state.selectedImgIdx = i;
+            renderImages(circle);
+          });
+          el.imageTabs.appendChild(tab);
+        });
+
+        const current = matchedList[state.selectedImgIdx];
+        if (current.matched) {
+          const url = getObjectUrl(current.matched);
+          const img = document.createElement('img');
+          img.src = url;
+          img.alt = `${circle.space} 画像${current.index}`;
+          img.title = 'クリックで拡大/縮小';
+          img.addEventListener('click', () => img.classList.toggle('zoomed'));
+          el.imageStage.innerHTML = '';
+          el.imageStage.appendChild(img);
+          el.imageFooter.textContent = `ファイル: ${current.matched.name} | Drive ID: ${current.fileId}`;
+        } else {
+          el.imageStage.innerHTML = `
+            <div style="color:#cbd5e1;font-size:13px;margin:auto;text-align:center;line-height:1.7;">
+              対応するローカル画像が見つかりません。<br>
+              上の「2. 画像フォルダを選択」から画像フォルダを読み込んでください。<br>
+              <small style="color:#94a3b8;">期待ファイル名: <code>*${escapeHtml(current.fileId)}*</code> または <code>${escapeHtml(circle.space)}_${current.index}.*</code></small>
+            </div>
+          `;
+          el.imageFooter.textContent = `Drive ID: ${current.fileId} (ローカル画像未一致)`;
+        }
+      }
+
+      function renderDetails(circle) {
+        if (!circle) {
+          el.detailPane.innerHTML = '<div class="empty-state">サークルを選択してください。</div>';
+          return;
+        }
+
+        el.detailPane.innerHTML = '';
+
+        const headerCard = document.createElement('div');
+        headerCard.className = 'circle-header-card';
+        headerCard.innerHTML = `
+          <div>
+            <div class="circle-title">${escapeHtml(circle.space)} — ${escapeHtml(circle['サークル名'] || '')}</div>
+            <div class="circle-links">
+              <span>ステータス: <strong>${escapeHtml(circle['ステータス'] || '-')}</strong></span>
+              <span>X: ${escapeHtml(circle['Xアカウント'] || '-')}</span>
+              ${circle['お品書きポストURL'] ? `<a href="${escapeHtml(circle['お品書きポストURL'])}" target="_blank" rel="noopener">お品書きポスト ↗</a>` : ''}
+              ${circle['備考'] ? `<span>備考: ${escapeHtml(circle['備考'])}</span>` : ''}
+            </div>
+          </div>
+          <div style="font-size:12px;color:#475569;">全 ${circle.items.length} 品目（要裁定 ${circle.issueCount} 件）</div>
+        `;
+        el.detailPane.appendChild(headerCard);
+
+        const issueItems = circle.items.filter((it) => it._needsAdjudication);
+        const okItems = circle.items.filter((it) => !it._needsAdjudication);
+
+        for (const item of issueItems) {
+          el.detailPane.appendChild(createItemCard(circle, item));
+        }
+
+        if (okItems.length > 0 && !state.onlyAdjudication) {
+          const isExpanded = !!state.showOkRowsBySpace[circle.space];
+          const bar = document.createElement('div');
+          bar.className = 'ok-collapse-bar';
+          bar.innerHTML = `
+            <span>Diff「一致」かつ GAS「OK」の品目: <strong>${okItems.length} 件</strong>（既定で折りたたみ）</span>
+            <button class="btn" type="button">${isExpanded ? '折りたたむ' : '全件目視のため展開する'}</button>
+          `;
+          bar.querySelector('button').addEventListener('click', () => {
+            state.showOkRowsBySpace[circle.space] = !isExpanded;
+            renderDetails(circle);
+          });
+          el.detailPane.appendChild(bar);
+
+          if (isExpanded) {
+            for (const item of okItems) {
+              el.detailPane.appendChild(createItemCard(circle, item));
+            }
+          }
+        }
+
+        if (circle.items.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.textContent = 'このサークルの商品明細行はありません。';
+          el.detailPane.appendChild(empty);
+        }
+      }
+
+      function createItemCard(circle, item) {
+        const card = document.createElement('div');
+        card.className = 'item-card ' + (item._needsAdjudication ? 'has-issue' : 'is-ok');
+
+        const diffText = String(item['Diff'] || '').trim();
+        const gasText = String(item['機械検証(GAS)'] || '').trim();
+        const lowConf = String(item['低確信フラグ'] || '').trim();
+        const fd = item._fieldDiffs;
+
+        const diffPill =
+          diffText === '一致'
+            ? '<span class="pill pill-ok">Diff: 一致</span>'
+            : diffText
+              ? '<span class="pill pill-danger">Diff: 不一致/要確認</span>'
+              : '<span class="pill pill-muted">Diff: 未実行</span>';
+
+        const gasPill =
+          gasText === 'OK'
+            ? '<span class="pill pill-ok">GAS: OK</span>'
+            : gasText
+              ? '<span class="pill pill-warn">GAS: 指摘あり</span>'
+              : '<span class="pill pill-muted">GAS: 未実行</span>';
+
+        const lowPill = lowConf ? `<span class="pill pill-warn">低確信: ${escapeHtml(lowConf)}</span>` : '';
+
+        let banners = '';
+        if (diffText && diffText !== '一致') {
+          banners += `<div class="diff-banner"><strong>Diff詳細:</strong> ${escapeHtml(diffText)}</div>`;
+        }
+        if (gasText && gasText !== 'OK') {
+          banners += `<div class="gas-banner"><strong>機械検証(GAS):</strong> ${escapeHtml(gasText)}</div>`;
+        }
+
+        const currentDecision = state.decisions[item._itemKey] || {
+          decision: '',
+          corrected: {
+            品目名: item['品目名'] || '',
+            価格: item['価格'] || '',
+            characters: item['characters'] || '',
+            goods_types: item['goods_types'] || '',
+            units: item['units'] || '',
+            attributes: item['attributes'] || '',
+          },
+          note: '',
+        };
+
+        card.innerHTML = `
+          <div class="item-card-head">
+            <strong>行 #${item._rowNumber}: ${escapeHtml(item['品目名'] || '(品目名なし)')}</strong>
+            <div class="status-badges">${diffPill}${gasPill}${lowPill}</div>
+          </div>
+          ${banners}
+          <table class="compare-table">
+            <thead>
+              <tr><th>項目</th><th>転記列 (ふわのん)</th><th>照合列 (アンティー)</th></tr>
+            </thead>
+            <tbody>
+              <tr class="${fd.品目名 ? 'field-diff' : ''}">
+                <th>品目名</th>
+                <td>${escapeHtml(item['品目名'])}</td>
+                <td>${escapeHtml(item['照合_品目名'])}</td>
+              </tr>
+              <tr class="${fd.価格 ? 'field-diff' : ''}">
+                <th>価格</th>
+                <td>${escapeHtml(item['価格'])}</td>
+                <td>${escapeHtml(item['照合_価格'])}</td>
+              </tr>
+              <tr class="${fd.characters ? 'field-diff' : ''}">
+                <th>characters</th>
+                <td>${escapeHtml(item['characters'])}</td>
+                <td>${escapeHtml(item['照合_characters'])}</td>
+              </tr>
+              <tr class="${fd.goods_types ? 'field-diff' : ''}">
+                <th>goods_types</th>
+                <td>${escapeHtml(item['goods_types'])}</td>
+                <td>${escapeHtml(item['照合_goods_types'])}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="extra-meta">
+            <span>units: <code>${escapeHtml(item['units'] || '-')}</code></span>
+            <span>attributes: <code>${escapeHtml(item['attributes'] || '-')}</code></span>
+            <span>note: ${escapeHtml(item['note'] || '-')}</span>
+          </div>
+          <div class="decision-box">
+            <div class="decision-radios">
+              <span style="font-size:12px;font-weight:700;color:#334155;">裁定:</span>
+              <label class="decision-chip ${currentDecision.decision === '転記採用' ? 'selected-src' : ''}">
+                <input type="radio" name="dec_${item._itemKey}" value="転記採用" ${currentDecision.decision === '転記採用' ? 'checked' : ''} /> 転記採用
+              </label>
+              <label class="decision-chip ${currentDecision.decision === '照合採用' ? 'selected-rec' : ''}">
+                <input type="radio" name="dec_${item._itemKey}" value="照合採用" ${currentDecision.decision === '照合採用' ? 'checked' : ''} /> 照合採用
+              </label>
+              <label class="decision-chip ${currentDecision.decision === '手修正' ? 'selected-fix' : ''}">
+                <input type="radio" name="dec_${item._itemKey}" value="手修正" ${currentDecision.decision === '手修正' ? 'checked' : ''} /> 手修正
+              </label>
+            </div>
+            <div class="corrected-grid" style="display:${currentDecision.decision === '手修正' ? 'grid' : 'none'};">
+              <label class="field-input">品目名<input data-field="品目名" value="${escapeHtml(currentDecision.corrected.品目名)}" /></label>
+              <label class="field-input">価格<input data-field="価格" value="${escapeHtml(currentDecision.corrected.価格)}" /></label>
+              <label class="field-input">characters<input data-field="characters" value="${escapeHtml(currentDecision.corrected.characters)}" /></label>
+              <label class="field-input">goods_types<input data-field="goods_types" value="${escapeHtml(currentDecision.corrected.goods_types)}" /></label>
+              <label class="field-input">units<input data-field="units" value="${escapeHtml(currentDecision.corrected.units)}" /></label>
+              <label class="field-input">attributes<input data-field="attributes" value="${escapeHtml(currentDecision.corrected.attributes)}" /></label>
+            </div>
+            <input class="note-input" placeholder="裁定メモ (note)" value="${escapeHtml(currentDecision.note)}" />
+          </div>
+        `;
+
+        const radios = card.querySelectorAll(`input[name="dec_${item._itemKey}"]`);
+        const correctedGrid = card.querySelector('.corrected-grid');
+        const noteInput = card.querySelector('.note-input');
+        const chips = card.querySelectorAll('.decision-chip');
+
+        const persist = () => {
+          state.decisions[item._itemKey] = currentDecision;
+          saveDecisionsToStorage();
+          updateHeaderMeta();
+        };
+
+        radios.forEach((radio) => {
+          radio.addEventListener('change', () => {
+            currentDecision.decision = radio.value;
+            correctedGrid.style.display = radio.value === '手修正' ? 'grid' : 'none';
+            chips.forEach((ch) => ch.classList.remove('selected-src', 'selected-rec', 'selected-fix'));
+            if (radio.value === '転記採用') radio.parentElement.classList.add('selected-src');
+            if (radio.value === '照合採用') radio.parentElement.classList.add('selected-rec');
+            if (radio.value === '手修正') radio.parentElement.classList.add('selected-fix');
+            persist();
+          });
+        });
+
+        correctedGrid.querySelectorAll('input[data-field]').forEach((inp) => {
+          inp.addEventListener('input', () => {
+            currentDecision.corrected[inp.dataset.field] = inp.value;
+            persist();
+          });
+        });
+
+        noteInput.addEventListener('input', () => {
+          currentDecision.note = noteInput.value;
+          persist();
+        });
+
+        return card;
+      }
+
+      function renderAll() {
+        updateHeaderMeta();
+        renderSidebar();
+        const circles = getFilteredCircles();
+        const current = circles.find((c) => c.space === state.selectedSpace) || null;
+        renderImages(current);
+        renderDetails(current);
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      el.snapshotInput.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const json = JSON.parse(text.replace(/^\uFEFF/, ''));
+          state.dataset = core.buildAdjudicationDataset(json);
+          state.selectedSpace = state.dataset.circles[0]?.space || null;
+          state.selectedImgIdx = 0;
+          loadDecisionsFromStorage();
+          renderAll();
+        } catch (err) {
+          alert('スナップショット JSON の読み込みに失敗しました: ' + err.message);
+        }
+      });
+
+      function onImagesSelected(files) {
+        state.imageFiles = Array.from(files || []);
+        el.imageCountDisplay.textContent = `画像: ${state.imageFiles.length}件`;
+        renderAll();
+      }
+
+      el.imagesDirInput.addEventListener('change', (e) => onImagesSelected(e.target.files));
+      el.imagesFilesInput.addEventListener('change', (e) => onImagesSelected(e.target.files));
+
+      el.onlyAdjudicationToggle.addEventListener('change', () => {
+        state.onlyAdjudication = el.onlyAdjudicationToggle.checked;
+        renderAll();
+      });
+
+      el.prevCircleBtn.addEventListener('click', () => {
+        const circles = getFilteredCircles();
+        const idx = circles.findIndex((c) => c.space === state.selectedSpace);
+        if (idx > 0) {
+          state.selectedSpace = circles[idx - 1].space;
+          state.selectedImgIdx = 0;
+          renderAll();
+        }
+      });
+
+      el.nextCircleBtn.addEventListener('click', () => {
+        const circles = getFilteredCircles();
+        const idx = circles.findIndex((c) => c.space === state.selectedSpace);
+        if (idx >= 0 && idx < circles.length - 1) {
+          state.selectedSpace = circles[idx + 1].space;
+          state.selectedImgIdx = 0;
+          renderAll();
+        }
+      });
+
+      el.clearDecisionsBtn.addEventListener('click', () => {
+        if (!confirm('保存されている裁定選択をすべてリセットしますか？')) return;
+        state.decisions = {};
+        saveDecisionsToStorage();
+        renderAll();
+      });
+
+      el.exportJsonBtn.addEventListener('click', () => {
+        if (!state.dataset) return;
+        const payload = core.buildDecisionExport(state.dataset.circles, state.decisions);
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+        a.href = url;
+        a.download = `adjudication_decisions_${ts}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+    })();
+  </script>
+</body>
+</html>
