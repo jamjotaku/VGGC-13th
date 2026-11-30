@@ -1,7 +1,7 @@
 <template>
   <transition name="modal">
     <div v-if="show" class="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" @click.self="$emit('close')">
-      <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="modal-panel bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden flex flex-col max-h-[90vh]" style="--modal-origin: top right;">
         <div class="p-4 border-b bg-gray-50 flex justify-between items-center">
           <h2 class="font-bold text-lg text-gray-800">ℹ️ このアプリについて</h2>
           <button @click="$emit('close')" class="p-2 text-gray-400 hover:bg-gray-200 rounded-full cursor-pointer">

@@ -434,15 +434,17 @@
             </div>
           </div>
 
-          <div v-show="showPcBlockPanel" class="space-y-2">
-            <div class="flex flex-wrap gap-1">
-              <button v-for="block in blocks" :key="'pc_b_'+block" @click="selectBlockAndFocusMap(block)"
-                      class="min-w-[32px] h-7 px-2 rounded-lg text-xs font-extrabold transition-all active:scale-95 cursor-pointer"
-                      :class="filterBlock === block ? 'bg-blue-600 text-white shadow-xs ring-2 ring-blue-300' : 'bg-white text-gray-700 border border-gray-200 hover:bg-blue-50 hover:border-blue-200'">
-                {{ block }}
-              </button>
+          <transition v-bind="accordionTransition" :css="false">
+            <div v-show="showPcBlockPanel" class="space-y-2">
+              <div class="flex flex-wrap gap-1">
+                <button v-for="block in blocks" :key="'pc_b_'+block" @click="selectBlockAndFocusMap(block)"
+                        class="min-w-[32px] h-7 px-2 rounded-lg text-xs font-extrabold transition-all cursor-pointer"
+                        :class="filterBlock === block ? 'bg-blue-600 text-white shadow-xs ring-2 ring-blue-300' : 'bg-white text-gray-700 border border-gray-200 hover:bg-blue-50 hover:border-blue-200'">
+                  {{ block }}
+                </button>
+              </div>
             </div>
-          </div>
+          </transition>
         </div>
       </div>
 
@@ -452,26 +454,30 @@
       <div class="flex-1 flex flex-col h-full overflow-hidden bg-gray-50 relative min-w-0">
         
         <!-- PC専用タブヘッダー (レジモード時は非表示にして全画面化) -->
-        <div v-show="activeTab !== 'register'" class="hidden md:flex border-b bg-white shadow-xs z-10 flex-shrink-0">
-          <button @click="activeTab = 'search'" :class="activeTab === 'search' ? 'border-blue-600 text-blue-700 bg-blue-50/50' : 'border-transparent text-gray-500 hover:bg-gray-50'" class="flex-1 py-3 border-b-2 font-extrabold text-sm transition-colors flex justify-center items-center gap-1.5 cursor-pointer">
+        <div v-show="activeTab !== 'register'" ref="pcTabBarRef" class="hidden md:flex border-b bg-white shadow-xs z-10 flex-shrink-0 relative">
+          <button :ref="(el) => setPcTabBtnRef('search', el)" @click="activeTab = 'search'" :class="activeTab === 'search' ? 'text-blue-700 bg-blue-50/50' : 'text-gray-500 hover:bg-gray-50'" class="flex-1 py-3 border-b-2 border-transparent font-extrabold text-sm transition-colors flex justify-center items-center gap-1.5 cursor-pointer">
             <span>🔍 サークルを探す</span>
             <span class="text-xs px-2 py-0.5 rounded-full" :class="activeTab === 'search' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-500'">{{ filteredCircles.length }}</span>
           </button>
-          <button @click="activeTab = 'list'" :class="activeTab === 'list' ? 'border-pink-500 text-pink-600 bg-pink-50/50' : 'border-transparent text-gray-500 hover:bg-gray-50'" class="flex-1 py-3 border-b-2 font-extrabold text-sm transition-colors flex justify-center items-center gap-2 cursor-pointer">
+          <button :ref="(el) => setPcTabBtnRef('list', el)" @click="activeTab = 'list'" :class="activeTab === 'list' ? 'text-pink-600 bg-pink-50/50' : 'text-gray-500 hover:bg-gray-50'" class="flex-1 py-3 border-b-2 border-transparent font-extrabold text-sm transition-colors flex justify-center items-center gap-2 cursor-pointer">
             <span>📝 買い物リスト</span>
             <span class="bg-pink-100 text-pink-700 px-2 py-0.5 rounded-full text-xs shadow-xs">{{ savedCount }}</span>
           </button>
-          <button @click="activeTab = 'memo'" :class="activeTab === 'memo' ? 'border-emerald-600 text-emerald-700 bg-emerald-50/50' : 'border-transparent text-gray-500 hover:bg-gray-50'" class="flex-1 py-3 border-b-2 font-extrabold text-sm transition-colors flex justify-center items-center gap-1.5 cursor-pointer">
+          <button :ref="(el) => setPcTabBtnRef('memo', el)" @click="activeTab = 'memo'" :class="activeTab === 'memo' ? 'text-emerald-700 bg-emerald-50/50' : 'text-gray-500 hover:bg-gray-50'" class="flex-1 py-3 border-b-2 border-transparent font-extrabold text-sm transition-colors flex justify-center items-center gap-1.5 cursor-pointer">
             <span>⏰ 準備・予定</span>
             <span v-if="timelineEvents.length > 0" class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-xs font-mono font-bold shadow-xs">{{ timelineEvents.length }}</span>
           </button>
-          <button @click="activeTab = 'prep'" :class="activeTab === 'prep' ? 'border-teal-600 text-teal-700 bg-teal-50/50' : 'border-transparent text-gray-500 hover:bg-gray-50'" class="flex-1 py-3 border-b-2 font-extrabold text-sm transition-colors flex justify-center items-center gap-1.5 cursor-pointer">
+          <button :ref="(el) => setPcTabBtnRef('prep', el)" @click="activeTab = 'prep'" :class="activeTab === 'prep' ? 'text-teal-700 bg-teal-50/50' : 'text-gray-500 hover:bg-gray-50'" class="flex-1 py-3 border-b-2 border-transparent font-extrabold text-sm transition-colors flex justify-center items-center gap-1.5 cursor-pointer">
             <span>🛠️ サークル準備</span>
           </button>
-          <button v-if="isCircleModeEnabled" @click="activeTab = 'register'" :class="activeTab === 'register' ? 'border-amber-500 text-amber-800 bg-amber-50/70' : 'border-transparent text-gray-500 hover:bg-gray-50'" class="flex-1 py-3 border-b-2 font-extrabold text-sm transition-colors flex justify-center items-center gap-1.5 cursor-pointer">
+          <button v-if="isCircleModeEnabled" :ref="(el) => setPcTabBtnRef('register', el)" @click="activeTab = 'register'" :class="activeTab === 'register' ? 'text-amber-800 bg-amber-50/70' : 'text-gray-500 hover:bg-gray-50'" class="flex-1 py-3 border-b-2 border-transparent font-extrabold text-sm transition-colors flex justify-center items-center gap-1.5 cursor-pointer">
             <span>🏪 レジ ({{ registerCircle.space_sym }}-{{ registerCircle.space_num }})</span>
             <span class="bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-full text-[11px] font-bold shadow-2xs">{{ registerCircle.circle_name }}</span>
           </button>
+          <span aria-hidden="true"
+                class="tab-indicator bottom-0 left-0 h-0.5 rounded-t-full"
+                :class="{ 'no-animate': !tabIndicatorReady }"
+                :style="pcTabIndicatorStyle"></span>
         </div>
 
         <!-- スクロール可能なコンテンツエリア (スクロール連動自動スリムヘッダー検知) -->
@@ -877,10 +883,11 @@
 
             <!-- ★ 絞り込みボトムシート（スマホは下からスライドアップ / PCは中央モーダル） -->
             <teleport to="body">
-              <div v-if="showSearchFilters"
-                   @click.self="showSearchFilters = false"
-                   class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-4">
-                <div class="bg-white w-full md:max-w-lg rounded-t-3xl md:rounded-2xl shadow-2xl max-h-[85vh] flex flex-col overflow-hidden animate-in slide-in-from-bottom-4 duration-150">
+              <transition name="bottom-sheet">
+                <div v-if="showSearchFilters"
+                     @click.self="showSearchFilters = false"
+                     class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-4">
+                  <div class="bottom-sheet-panel bg-white w-full md:max-w-lg rounded-t-3xl md:rounded-2xl shadow-2xl max-h-[85vh] flex flex-col overflow-hidden" style="--modal-origin: bottom center;">
                   <!-- シートヘッダー -->
                   <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between shrink-0">
                     <div class="flex items-center gap-2">
@@ -1000,6 +1007,7 @@
                   </div>
                 </div>
               </div>
+              </transition>
             </teleport>
             
             <!-- 配置発表待ちの空状態（通常モードで circles=0 件時） -->
@@ -1733,19 +1741,16 @@
     </div>
 
     <!-- スマホ専用ボトムナビゲーション (44px以上のタッチ領域確保 / レジモード時は非表示にして全画面化) -->
-    <div v-show="activeTab !== 'register'" class="md:hidden bg-white/95 backdrop-blur-md border-t border-gray-200 flex justify-around items-stretch pb-safe fixed bottom-0 w-full z-30 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
-      <button @click="activeTab = 'map'" class="flex-1 min-h-[54px] py-2 flex flex-col items-center justify-center gap-0.5 transition-colors relative cursor-pointer" :class="activeTab === 'map' ? 'text-blue-600 font-extrabold bg-blue-50/40' : 'text-gray-500 hover:text-gray-800'">
-        <span v-if="activeTab === 'map'" class="absolute top-0 inset-x-4 h-0.5 bg-blue-600 rounded-b-full"></span>
+    <div v-show="activeTab !== 'register'" ref="mobileTabBarRef" class="md:hidden bg-white/95 backdrop-blur-md border-t border-gray-200 flex justify-around items-stretch pb-safe fixed bottom-0 w-full z-30 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
+      <button :ref="(el) => setMobileTabBtnRef('map', el)" @click="activeTab = 'map'" class="flex-1 min-h-[54px] py-2 flex flex-col items-center justify-center gap-0.5 transition-colors relative cursor-pointer" :class="activeTab === 'map' ? 'text-blue-600 font-extrabold bg-blue-50/40' : 'text-gray-500 hover:text-gray-800'">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2"><path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
         <span class="text-[11px] tracking-tight">マップ</span>
       </button>
-      <button @click="activeTab = 'search'" class="flex-1 min-h-[54px] py-2 flex flex-col items-center justify-center gap-0.5 transition-colors relative cursor-pointer" :class="activeTab === 'search' ? 'text-blue-600 font-extrabold bg-blue-50/40' : 'text-gray-500 hover:text-gray-800'">
-        <span v-if="activeTab === 'search'" class="absolute top-0 inset-x-4 h-0.5 bg-blue-600 rounded-b-full"></span>
+      <button :ref="(el) => setMobileTabBtnRef('search', el)" @click="activeTab = 'search'" class="flex-1 min-h-[54px] py-2 flex flex-col items-center justify-center gap-0.5 transition-colors relative cursor-pointer" :class="activeTab === 'search' ? 'text-blue-600 font-extrabold bg-blue-50/40' : 'text-gray-500 hover:text-gray-800'">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
         <span class="text-[11px] tracking-tight">探す</span>
       </button>
-      <button @click="activeTab = 'list'" class="flex-1 min-h-[54px] py-2 flex flex-col items-center justify-center gap-0.5 transition-colors relative cursor-pointer" :class="activeTab === 'list' ? 'text-pink-600 font-extrabold bg-pink-50/40' : 'text-gray-500 hover:text-gray-800'">
-        <span v-if="activeTab === 'list'" class="absolute top-0 inset-x-4 h-0.5 bg-pink-600 rounded-b-full"></span>
+      <button :ref="(el) => setMobileTabBtnRef('list', el)" @click="activeTab = 'list'" class="flex-1 min-h-[54px] py-2 flex flex-col items-center justify-center gap-0.5 transition-colors relative cursor-pointer" :class="activeTab === 'list' ? 'text-pink-600 font-extrabold bg-pink-50/40' : 'text-gray-500 hover:text-gray-800'">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
         <span class="text-[11px] tracking-tight">リスト</span>
         <span v-if="savedCount > 0" class="absolute top-1.5 right-3 bg-pink-600 text-white text-[10px] min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full font-extrabold shadow-xs">
@@ -1753,24 +1758,25 @@
           <span v-else>{{ savedCount }}</span>
         </span>
       </button>
-      <button @click="activeTab = 'memo'" class="flex-1 min-h-[54px] py-2 flex flex-col items-center justify-center gap-0.5 transition-colors relative cursor-pointer" :class="activeTab === 'memo' ? 'text-emerald-600 font-extrabold bg-emerald-50/40' : 'text-gray-500 hover:text-gray-800'">
-        <span v-if="activeTab === 'memo'" class="absolute top-0 inset-x-4 h-0.5 bg-emerald-600 rounded-b-full"></span>
+      <button :ref="(el) => setMobileTabBtnRef('memo', el)" @click="activeTab = 'memo'" class="flex-1 min-h-[54px] py-2 flex flex-col items-center justify-center gap-0.5 transition-colors relative cursor-pointer" :class="activeTab === 'memo' ? 'text-emerald-600 font-extrabold bg-emerald-50/40' : 'text-gray-500 hover:text-gray-800'">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
         <span class="text-[11px] tracking-tight">準備・予定</span>
         <span v-if="timelineEvents.length > 0" class="absolute top-1 right-2.5 px-1 min-w-[17px] h-4 bg-emerald-600 text-white rounded-full text-[9px] font-mono font-bold flex items-center justify-center shadow-xs">
           {{ timelineEvents.length }}
         </span>
       </button>
-      <button @click="activeTab = 'prep'" class="flex-1 min-h-[54px] py-2 flex flex-col items-center justify-center gap-0.5 transition-colors relative cursor-pointer" :class="activeTab === 'prep' ? 'text-teal-600 font-extrabold bg-teal-50/50' : 'text-gray-500 hover:text-gray-800'">
-        <span v-if="activeTab === 'prep'" class="absolute top-0 inset-x-4 h-0.5 bg-teal-600 rounded-b-full"></span>
+      <button :ref="(el) => setMobileTabBtnRef('prep', el)" @click="activeTab = 'prep'" class="flex-1 min-h-[54px] py-2 flex flex-col items-center justify-center gap-0.5 transition-colors relative cursor-pointer" :class="activeTab === 'prep' ? 'text-teal-600 font-extrabold bg-teal-50/50' : 'text-gray-500 hover:text-gray-800'">
         <span class="text-base leading-none">🛠️</span>
         <span class="text-[11px] tracking-tight">サークル</span>
       </button>
-      <button v-if="isCircleModeEnabled" @click="activeTab = 'register'" class="flex-1 min-h-[54px] py-2 flex flex-col items-center justify-center gap-0.5 transition-colors relative cursor-pointer" :class="activeTab === 'register' ? 'text-amber-600 font-extrabold bg-amber-50/60' : 'text-gray-500 hover:text-gray-800'">
-        <span v-if="activeTab === 'register'" class="absolute top-0 inset-x-4 h-0.5 bg-amber-500 rounded-b-full"></span>
+      <button v-if="isCircleModeEnabled" :ref="(el) => setMobileTabBtnRef('register', el)" @click="activeTab = 'register'" class="flex-1 min-h-[54px] py-2 flex flex-col items-center justify-center gap-0.5 transition-colors relative cursor-pointer" :class="activeTab === 'register' ? 'text-amber-600 font-extrabold bg-amber-50/60' : 'text-gray-500 hover:text-gray-800'">
         <span class="text-base leading-none">🏪</span>
         <span class="text-[11px] tracking-tight">レジ</span>
       </button>
+      <span aria-hidden="true"
+            class="tab-indicator top-0 left-0 h-0.5 rounded-b-full"
+            :class="{ 'no-animate': !tabIndicatorReady }"
+            :style="mobileTabIndicatorStyle"></span>
     </div>
 
     <!-- 初回・ヘルプモーダル -->
@@ -1870,6 +1876,7 @@ import { checkUpcomingTimelineReminders, generateTestTimelineNotification } from
 import { getCircleItemKey, getCircleItemDisplayName, resolveSavedItemKey, calculateSelectedItemsTotal } from './utils/itemKey';
 import { matchesCircleQueryAndTags, aggregateCircleTagsFromItems } from './utils/itemTags';
 import { ENABLE_TEST_MODE, isTestModeActive, exitTestMode, getTestStorageKey, generateMockEventData } from './utils/testMode';
+import { accordionTransition } from './utils/motionHelpers';
 
         const isTestMode = isTestModeActive();
         const ACTIVE_STORAGE_KEY = isTestMode ? getTestStorageKey('saved_list') : STORAGE_KEY;
@@ -1902,6 +1909,79 @@ import { ENABLE_TEST_MODE, isTestModeActive, exitTestMode, getTestStorageKey, ge
         const showSearchFilters = ref(false);
         const searchInputRef = ref(null);
         const activeTab = ref('search');
+        const pcTabBarRef = ref(null);
+        const mobileTabBarRef = ref(null);
+        const pcTabBtnRefs = {};
+        const mobileTabBtnRefs = {};
+        const setPcTabBtnRef = (tab, el) => {
+          if (el) pcTabBtnRefs[tab] = el;
+          else delete pcTabBtnRefs[tab];
+        };
+        const setMobileTabBtnRef = (tab, el) => {
+          if (el) mobileTabBtnRefs[tab] = el;
+          else delete mobileTabBtnRefs[tab];
+        };
+        const tabIndicatorReady = ref(false);
+        const pcTabIndicatorStyle = ref({ opacity: '0', width: '0px', transform: 'translateX(0px)' });
+        const mobileTabIndicatorStyle = ref({ opacity: '0', width: '0px', transform: 'translateX(0px)' });
+        const TAB_INDICATOR_COLORS = {
+          map: '#2563eb',
+          search: '#2563eb',
+          list: '#db2777',
+          memo: '#059669',
+          prep: '#0d9488',
+          register: '#f59e0b',
+        };
+        const updateTabIndicators = () => {
+          const tab = activeTab.value;
+          const color = TAB_INDICATOR_COLORS[tab] || '#2563eb';
+          const pcBtn = pcTabBtnRefs[tab];
+          if (pcBtn && pcTabBarRef.value && pcBtn.offsetWidth > 0) {
+            pcTabIndicatorStyle.value = {
+              opacity: '1',
+              width: `${pcBtn.offsetWidth}px`,
+              transform: `translateX(${pcBtn.offsetLeft}px)`,
+              backgroundColor: color,
+            };
+          } else {
+            pcTabIndicatorStyle.value = { ...pcTabIndicatorStyle.value, opacity: '0' };
+          }
+          const mobBtn = mobileTabBtnRefs[tab];
+          if (mobBtn && mobileTabBarRef.value && mobBtn.offsetWidth > 0) {
+            const inset = Math.min(16, Math.floor(mobBtn.offsetWidth / 4));
+            mobileTabIndicatorStyle.value = {
+              opacity: '1',
+              width: `${Math.max(12, mobBtn.offsetWidth - inset * 2)}px`,
+              transform: `translateX(${mobBtn.offsetLeft + inset}px)`,
+              backgroundColor: color,
+            };
+          } else {
+            mobileTabIndicatorStyle.value = { ...mobileTabIndicatorStyle.value, opacity: '0' };
+          }
+        };
+        let tabResizeObserver = null;
+        onMounted(() => {
+          nextTick(() => {
+            updateTabIndicators();
+            requestAnimationFrame(() => {
+              tabIndicatorReady.value = true;
+            });
+            if (typeof ResizeObserver !== 'undefined') {
+              tabResizeObserver = new ResizeObserver(() => updateTabIndicators());
+              if (pcTabBarRef.value) tabResizeObserver.observe(pcTabBarRef.value);
+              if (mobileTabBarRef.value) tabResizeObserver.observe(mobileTabBarRef.value);
+            }
+          });
+        });
+        onUnmounted(() => {
+          if (tabResizeObserver) {
+            tabResizeObserver.disconnect();
+            tabResizeObserver = null;
+          }
+        });
+        watch(activeTab, () => {
+          nextTick(() => updateTabIndicators());
+        });
         const lastNonRegisterTab = ref('search');
         watch(activeTab, (newTab, oldTab) => {
           if (newTab !== 'register' && newTab) {

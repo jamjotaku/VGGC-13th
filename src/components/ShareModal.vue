@@ -1,7 +1,7 @@
 <template>
   <transition name="modal">
     <div v-if="show" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" @click.self="$emit('close')">
-      <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 relative">
+      <div class="modal-panel bg-white rounded-2xl shadow-xl w-full max-w-md p-6 relative" style="--modal-origin: top right;">
         <button @click="$emit('close')" class="absolute top-4 right-4 p-2 text-gray-400 hover:bg-gray-100 rounded-full">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
         </button>

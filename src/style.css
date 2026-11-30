@@ -1,1 +1,176 @@
 @import 'tailwindcss';
+
+:root {
+  --ease-out-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-standard: cubic-bezier(0, 0, 0.2, 1);
+}
+
+/* ============================================================================
+ * 共通ボタン押し込み (scale 0.96 / 150ms / ease-out, 無効状態では沈まない)
+ * マップピンなど独自 transform を持つ要素は .no-press-motion で除外
+ * ============================================================================ */
+button:not(:disabled):not(.no-press-motion) {
+  transition-property: transform, color, background-color, border-color, box-shadow, opacity;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-out-standard);
+}
+
+button:not(:disabled):not(.no-press-motion):active {
+  transform: scale(0.96);
+}
+
+/* ============================================================================
+ * モーダル共通トランジション (背景はフェードのみ / パネルはフェード + scale 0.96 -> 1)
+ * 開く: 250ms ease-out / 閉じる: 150ms ease-out
+ * ============================================================================ */
+.modal-enter-active {
+  transition: opacity 250ms var(--ease-out-standard);
+}
+.modal-leave-active {
+  transition: opacity 150ms var(--ease-out-standard);
+}
+.modal-enter-from,
+.modal-leave-to {
+  opacity: 0;
+}
+
+.modal-panel {
+  transform-origin: var(--modal-origin, center);
+  overscroll-behavior: contain;
+}
+
+.modal-enter-active .modal-panel {
+  transition:
+    opacity 250ms var(--ease-out-standard),
+    transform 250ms var(--ease-out-standard);
+}
+.modal-leave-active .modal-panel {
+  transition:
+    opacity 150ms var(--ease-out-standard),
+    transform 150ms var(--ease-out-standard);
+}
+.modal-enter-from .modal-panel {
+  opacity: 0;
+  transform: scale(0.96);
+}
+.modal-leave-to .modal-panel {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+/* ============================================================================
+ * ボトムシート共通トランジション
+ * スマホ(<768px): 下からスライド (引き出し 0.45s / bounce 0, 退場は短く 220ms)
+ * PC(>=768px): 中央モーダル相当 (フェード + scale 0.96 -> 1, 250ms / 150ms)
+ * ============================================================================ */
+.bottom-sheet-enter-active {
+  transition: opacity 250ms var(--ease-out-standard);
+}
+.bottom-sheet-leave-active {
+  transition: opacity 180ms var(--ease-out-standard);
+}
+.bottom-sheet-enter-from,
+.bottom-sheet-leave-to {
+  opacity: 0;
+}
+
+.bottom-sheet-panel {
+  transform-origin: bottom center;
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 767px) {
+  .bottom-sheet-enter-active .bottom-sheet-panel {
+    transition:
+      transform 450ms var(--ease-out-smooth),
+      opacity 250ms var(--ease-out-standard);
+  }
+  .bottom-sheet-leave-active .bottom-sheet-panel {
+    transition:
+      transform 220ms var(--ease-out-standard),
+      opacity 180ms var(--ease-out-standard);
+  }
+  .bottom-sheet-enter-from .bottom-sheet-panel,
+  .bottom-sheet-leave-to .bottom-sheet-panel {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+@media (min-width: 768px) {
+  .bottom-sheet-panel {
+    transform-origin: var(--modal-origin, center);
+  }
+  .bottom-sheet-enter-active .bottom-sheet-panel {
+    transition:
+      opacity 250ms var(--ease-out-standard),
+      transform 250ms var(--ease-out-standard);
+  }
+  .bottom-sheet-leave-active .bottom-sheet-panel {
+    transition:
+      opacity 150ms var(--ease-out-standard),
+      transform 150ms var(--ease-out-standard);
+  }
+  .bottom-sheet-enter-from .bottom-sheet-panel,
+  .bottom-sheet-leave-to .bottom-sheet-panel {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+/* ============================================================================
+ * タブ下線スライドインジケータ (スプリング 0.4s / bounce 0 相当)
+ * ============================================================================ */
+.tab-indicator {
+  position: absolute;
+  pointer-events: none;
+  transition:
+    transform 400ms var(--ease-out-smooth),
+    width 400ms var(--ease-out-smooth),
+    background-color 200ms var(--ease-out-standard),
+    opacity 150ms var(--ease-out-standard);
+}
+
+.tab-indicator.no-animate {
+  transition: none !important;
+}
+
+/* ============================================================================
+ * ダイアログ・スクロール領域のチェーンスクロール防止
+ * ============================================================================ */
+.modal-scroll-area {
+  overscroll-behavior: contain;
+}
+
+/* ============================================================================
+ * prefers-reduced-motion: 移動・拡大・高さ変化を止め、透明度クロスフェードに置換
+ * ============================================================================ */
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled):not(.no-press-motion):active {
+    transform: none !important;
+  }
+
+  .modal-enter-active,
+  .modal-leave-active,
+  .modal-enter-active .modal-panel,
+  .modal-leave-active .modal-panel,
+  .bottom-sheet-enter-active,
+  .bottom-sheet-leave-active,
+  .bottom-sheet-enter-active .bottom-sheet-panel,
+  .bottom-sheet-leave-active .bottom-sheet-panel {
+    transition: opacity 150ms ease-out !important;
+  }
+
+  .modal-enter-from .modal-panel,
+  .modal-leave-to .modal-panel,
+  .bottom-sheet-enter-from .bottom-sheet-panel,
+  .bottom-sheet-leave-to .bottom-sheet-panel {
+    transform: none !important;
+  }
+
+  .tab-indicator {
+    transition:
+      background-color 150ms ease-out,
+      opacity 150ms ease-out !important;
+  }
+}

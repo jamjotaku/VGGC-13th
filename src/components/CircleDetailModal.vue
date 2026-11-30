@@ -1,7 +1,7 @@
 <template>
   <transition name="modal">
     <div v-if="circle" class="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-2 md:p-6" @click.self="$emit('close')">
-      <div class="bg-white rounded-2xl md:rounded-3xl shadow-2xl w-full max-w-2xl md:max-w-4xl lg:max-w-5xl overflow-hidden flex flex-col max-h-[92vh] animate-in fade-in zoom-in-95 duration-150">
+      <div class="modal-panel bg-white rounded-2xl md:rounded-3xl shadow-2xl w-full max-w-2xl md:max-w-4xl lg:max-w-5xl overflow-hidden flex flex-col max-h-[92vh]">
         
         <!-- テストモード限定：一般側見え方プレビュー 切替バー（モーダル内部最上部に配置） -->
         <div v-if="isPreviewMode"

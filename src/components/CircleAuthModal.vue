@@ -1,9 +1,10 @@
 <template>
   <teleport to="body">
-    <div v-if="show"
-         @click.self="$emit('close')"
-         class="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-slate-950/65 backdrop-blur-xs p-0 md:p-4">
-      <div class="bg-white w-full md:max-w-lg rounded-t-3xl md:rounded-2xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
+    <transition name="bottom-sheet">
+      <div v-if="show"
+           @click.self="$emit('close')"
+           class="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-slate-950/65 backdrop-blur-xs p-0 md:p-4">
+        <div class="bottom-sheet-panel bg-white w-full md:max-w-lg rounded-t-3xl md:rounded-2xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden" style="--modal-origin: top right;">
 
         <!-- ヘッダー -->
         <div class="px-4 py-3.5 border-b border-gray-200 flex items-center justify-between shrink-0 bg-gradient-to-r from-amber-50 to-white">
@@ -18,6 +19,41 @@
                   class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center font-bold cursor-pointer">
             ✕
           </button>
+        </div>
+
+        <!-- 視覚的ステッパー (STEP 1/2 -> STEP 2/2 -> 完了) -->
+        <div class="px-4 py-2.5 bg-slate-50/80 border-b border-gray-200 shrink-0" aria-label="認証ステップ">
+          <div class="flex items-center gap-2 text-[11px] font-bold">
+            <div class="flex items-center gap-1.5 shrink-0" :class="user ? 'text-emerald-700' : 'text-blue-700'">
+              <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-extrabold transition-colors duration-200"
+                    :class="user ? 'bg-emerald-600 text-white' : 'bg-blue-600 text-white'">
+                {{ user ? '✓' : '1' }}
+              </span>
+              <span>ログイン</span>
+            </div>
+            <div class="flex-1 h-1 rounded-full bg-gray-200 overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-300 ease-out"
+                   :class="user ? 'w-full bg-emerald-500' : 'w-0 bg-blue-500'"></div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0" :class="memberships.length > 0 ? 'text-emerald-700' : user ? 'text-amber-700' : 'text-gray-400'">
+              <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-extrabold transition-colors duration-200"
+                    :class="memberships.length > 0 ? 'bg-emerald-600 text-white' : user ? 'bg-amber-500 text-white' : 'bg-gray-200 text-gray-500'">
+                {{ memberships.length > 0 ? '✓' : '2' }}
+              </span>
+              <span>サークル紐づけ</span>
+            </div>
+            <div class="flex-1 h-1 rounded-full bg-gray-200 overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-300 ease-out"
+                   :class="memberships.length > 0 ? 'w-full bg-emerald-500' : 'w-0 bg-amber-500'"></div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0" :class="memberships.length > 0 ? 'text-emerald-700 font-extrabold' : 'text-gray-400'">
+              <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-extrabold transition-colors duration-200"
+                    :class="memberships.length > 0 ? 'bg-emerald-600 text-white' : 'bg-gray-200 text-gray-500'">
+                3
+              </span>
+              <span>連携完了</span>
+            </div>
+          </div>
         </div>
 
         <!-- 本体 -->
@@ -364,8 +400,9 @@
           </template>
         </div>
 
+        </div>
       </div>
-    </div>
+    </transition>
   </teleport>
 </template>
 

@@ -1,27 +1,12 @@
 <template>
   <teleport to="body">
-    <transition
-      enter-active-class="transition duration-200 ease-out"
-      enter-from-class="opacity-0"
-      enter-to-class="opacity-100"
-      leave-active-class="transition duration-150 ease-in"
-      leave-from-class="opacity-100"
-      leave-to-class="opacity-0"
-    >
+    <transition name="bottom-sheet">
       <div v-if="isOpen" 
            class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-xs"
            @click.self="close">
         
         <!-- モーダル本体 (スマホでは下部ドロワー、PCではセンターモーダル) -->
-        <transition
-          enter-active-class="transition duration-200 ease-out"
-          enter-from-class="translate-y-full sm:translate-y-4 sm:scale-95"
-          enter-to-class="translate-y-0 sm:scale-100"
-          leave-active-class="transition duration-150 ease-in"
-          leave-from-class="translate-y-0 sm:scale-100"
-          leave-to-class="translate-y-full sm:translate-y-4 sm:scale-95"
-        >
-          <div class="bg-white w-full sm:max-w-xl max-h-[88vh] sm:max-h-[82vh] rounded-t-3xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-slate-200">
+        <div class="bottom-sheet-panel bg-white w-full sm:max-w-xl max-h-[88vh] sm:max-h-[82vh] rounded-t-3xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-slate-200" style="--modal-origin: top right;">
             
             <!-- 上部ヘッダー -->
             <div class="px-4 py-3.5 sm:px-5 sm:py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/80">
@@ -189,8 +174,7 @@
               </button>
             </div>
 
-          </div>
-        </transition>
+        </div>
       </div>
     </transition>
   </teleport>

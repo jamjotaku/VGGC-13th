@@ -38,10 +38,11 @@
     </div>
 
     <!-- アコーディオン展開：当日のタイムスケジュール詳細 -->
-    <div 
-      v-show="isExpanded" 
-      class="bg-white border-b border-gray-200 shadow-md p-3 md:p-4 text-xs animate-in fade-in slide-in-from-top-2 duration-150"
-    >
+    <transition v-bind="accordionTransition" :css="false">
+      <div 
+        v-show="isExpanded" 
+        class="bg-white border-b border-gray-200 shadow-md p-3 md:p-4 text-xs"
+      >
       <div class="flex justify-between items-center mb-2 pb-1.5 border-b border-gray-100">
         <span class="font-bold text-gray-800 flex items-center gap-1.5">
           <span>🗓️ {{ EVENT_CONFIG.dateLabel }} 当日タイムテーブル</span>
@@ -69,13 +70,15 @@
           </span>
         </li>
       </ul>
-    </div>
+      </div>
+    </transition>
   </div>
 </template>
 
 <script setup>
 import { ref, computed } from 'vue';
 import { EVENT_CONFIG } from '../eventConfig';
+import { accordionTransition } from '../utils/motionHelpers';
 
 const props = defineProps({
   countdown: {
