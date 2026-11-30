@@ -4,12 +4,12 @@
       <div v-if="show"
            @click.self="$emit('close')"
            class="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-slate-950/65 backdrop-blur-xs p-0 md:p-4">
-        <div class="bottom-sheet-panel bg-white w-full md:max-w-lg rounded-t-3xl md:rounded-2xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden" style="--modal-origin: top right;">
+        <div class="bottom-sheet-panel bg-white w-full md:max-w-lg rounded-t-3xl md:rounded-2xl shadow-md max-h-[90vh] flex flex-col overflow-hidden" style="--modal-origin: top right;">
 
         <!-- ヘッダー -->
-        <div class="px-4 py-3.5 border-b border-gray-200 flex items-center justify-between shrink-0 bg-gradient-to-r from-amber-50 to-white">
+        <div class="px-4 py-3.5 border-b border-gray-200 flex items-center justify-between shrink-0 bg-amber-50/70">
           <div class="flex items-center gap-2">
-            <span class="text-lg">🏪</span>
+            <Store class="w-5 h-5 text-amber-600 shrink-0" :stroke-width="2.25" />
             <div>
               <h2 class="font-extrabold text-sm md:text-base text-gray-900">サークル認証・売り子連携</h2>
               <p class="text-[11px] text-gray-500">完全無料・X連携権限不要の本人確認</p>
@@ -17,7 +17,7 @@
           </div>
           <button @click="$emit('close')"
                   class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center font-bold cursor-pointer">
-            ✕
+            <X class="w-4 h-4" :stroke-width="2.25" />
           </button>
         </div>
 
@@ -76,7 +76,7 @@
             </p>
             <button @click="$emit('open-standard-auth')"
                     type="button"
-                    class="w-full min-h-[44px] px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-extrabold cursor-pointer transition shadow-xs">
+                    class="w-full min-h-[44px] px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-extrabold cursor-pointer transition shadow-sm">
               登録 / ログインして紐づけへ進む
             </button>
           </div>
@@ -127,13 +127,14 @@
                 <!-- 売り子用招待コード ワンタップ発行＆参加メンバー管理（サークル主のみ） -->
                 <div v-if="m.role === 'owner'" class="pt-2 border-t border-amber-200/70 space-y-2">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="text-[11px] font-bold text-amber-900">
-                      🎟️ 売り子招待コード（{{ EVENT_CONFIG.circleAuth?.inviteExpireLabel || 'イベント終了翌日まで有効' }}・最大5名）
+                    <span class="text-[11px] font-bold text-amber-900 inline-flex items-center gap-1">
+                      <Ticket class="w-3.5 h-3.5 text-amber-700 shrink-0" :stroke-width="2.25" />
+                      <span>売り子招待コード（{{ EVENT_CONFIG.circleAuth?.inviteExpireLabel || 'イベント終了翌日まで有効' }}・最大5名）</span>
                     </span>
                     <button @click="generateInviteCode(m.circle_id)"
                             :disabled="!isOnline || isProcessing"
                             type="button"
-                            class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white text-xs font-extrabold shadow-2xs cursor-pointer transition">
+                            class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white text-xs font-extrabold shadow-sm cursor-pointer transition">
                       ＋ コードを発行
                     </button>
                   </div>
@@ -196,13 +197,13 @@
                 <button @click="mode = 'owner'"
                         type="button"
                         class="py-2 rounded-lg text-xs font-extrabold transition cursor-pointer"
-                        :class="mode === 'owner' ? 'bg-white text-gray-900 shadow-xs' : 'text-gray-500 hover:text-gray-800'">
+                        :class="mode === 'owner' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-800'">
                   👑 サークル紐づけ（代表）
                 </button>
                 <button @click="mode = 'staff'"
                         type="button"
                         class="py-2 rounded-lg text-xs font-extrabold transition cursor-pointer"
-                        :class="mode === 'staff' ? 'bg-white text-gray-900 shadow-xs' : 'text-gray-500 hover:text-gray-800'">
+                        :class="mode === 'staff' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-800'">
                   🎟️ 招待コード入力（VC-/VO-）
                 </button>
               </div>
@@ -240,7 +241,7 @@
                     <button type="button"
                             @click="ownerAuthMethod = 'dm'"
                             class="text-left p-3 rounded-2xl border-2 transition cursor-pointer space-y-1"
-                            :class="ownerAuthMethod === 'dm' ? 'border-emerald-500 bg-emerald-50/70 shadow-xs' : 'border-gray-200 bg-white hover:border-gray-300'">
+                            :class="ownerAuthMethod === 'dm' ? 'border-emerald-500 bg-emerald-50/70 shadow-sm' : 'border-gray-200 bg-white hover:border-gray-300'">
                       <div class="flex items-center justify-between gap-1">
                         <span class="text-xs font-black text-gray-900">💬 DMで運営確認</span>
                         <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-600 text-white font-bold">ポスト不要</span>
@@ -253,7 +254,7 @@
                     <button type="button"
                             @click="ownerAuthMethod = 'post'"
                             class="text-left p-3 rounded-2xl border-2 transition cursor-pointer space-y-1"
-                            :class="ownerAuthMethod === 'post' ? 'border-blue-500 bg-blue-50/70 shadow-xs' : 'border-gray-200 bg-white hover:border-gray-300'">
+                            :class="ownerAuthMethod === 'post' ? 'border-blue-500 bg-blue-50/70 shadow-sm' : 'border-gray-200 bg-white hover:border-gray-300'">
                       <div class="flex items-center justify-between gap-1">
                         <span class="text-xs font-black text-gray-900">📝 ポストURLで認証</span>
                         <span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-600 text-white font-bold">即時自動</span>
@@ -287,7 +288,7 @@
                     {{ isProcessing ? '申請送信中...' : '受付番号（REQ-）を発行して申請する' }}
                   </button>
 
-                  <div v-if="submittedRequestCode" class="p-3 rounded-xl bg-white border-2 border-emerald-400 text-[11px] text-emerald-950 space-y-2 shadow-2xs">
+                  <div v-if="submittedRequestCode" class="p-3 rounded-xl bg-white border-2 border-emerald-400 text-[11px] text-emerald-950 space-y-2 shadow-sm">
                     <div class="font-extrabold text-emerald-800">✅ 申請を受け付けました！次の2ステップで完了します</div>
 
                     <div class="flex items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
@@ -408,6 +409,7 @@
 
 <script setup>
 import { ref, computed } from 'vue';
+import { Store, X, Ticket } from 'lucide-vue-next';
 import { supabaseClient } from '../supabase';
 import { EVENT_CONFIG } from '../eventConfig';
 import {
@@ -530,7 +532,7 @@ const verifyOwnerByPostUrl = async () => {
       refreshVerifyCode();
       emit('memberships-updated');
     } else {
-      successMsg.value = `oEmbed 疎通テスト成功！\n投稿者: @${data.authorHandle}\n確認コード一致を確認しました。（※DB永続化には Vercel 側の SUPABASE_SERVICE_ROLE_KEY 設定が必要です）`;
+      successMsg.value = `投稿の確認に成功しました！\n投稿者: @${data.authorHandle}\n確認コードの一致を確認しました。`;
     }
   } catch (err) {
     errorMsg.value = err.message || 'ポスト確認処理でエラーが発生しました。';

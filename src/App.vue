@@ -6,7 +6,7 @@
 
     <!-- ★ テストモード固定バナー（?mode=test 時のみ表示） -->
     <div v-if="isTestMode"
-         class="bg-indigo-700 text-white px-3 py-1.5 text-[11px] font-bold flex items-center justify-between gap-2 z-30 shrink-0 shadow-xs">
+         class="bg-indigo-700 text-white px-3 py-1.5 text-[11px] font-bold flex items-center justify-between gap-2 z-30 shrink-0 shadow-sm">
       <div class="flex items-center gap-1.5 min-w-0">
         <span class="px-1.5 py-0.5 rounded bg-white/20 text-[10px] font-black shrink-0">TEST MODE</span>
         <span class="truncate">ダミー240件で検証中（Supabaseバイパス・保存先分離・本番非干渉）</span>
@@ -34,19 +34,19 @@
         <button @click="showNotificationModal = true" 
                 class="relative p-1 md:p-1.5 text-gray-600 hover:bg-gray-100 rounded-full transition cursor-pointer" 
                 title="お知らせ・タイムライン通知">
-          <svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+          <Bell class="w-5 h-5 md:w-6 md:h-6" :stroke-width="2" />
           <span v-if="unreadNotificationsCount > 0" 
                 class="absolute top-0.5 right-0.5 w-2.5 h-2.5 bg-rose-500 rounded-full ring-2 ring-white animate-pulse"></span>
         </button>
 
         <!-- サークル認証・売り子連携ボタン -->
         <button v-if="!isReadOnly" @click="showCircleAuthModal = true" class="p-1 md:p-1.5 text-amber-600 hover:bg-amber-50 rounded-full transition cursor-pointer" title="サークル参加者認証・売り子連携">
-          <span class="text-base md:text-lg leading-none">🏪</span>
+          <Store class="w-5 h-5 md:w-6 md:h-6" :stroke-width="2" />
         </button>
 
         <!-- ヘルプボタン -->
         <button @click="showHelpModal = true" class="p-1 md:p-1.5 text-gray-500 hover:bg-gray-100 rounded-full transition cursor-pointer" title="ヘルプ・免責事項">
-          <svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          <HelpCircle class="w-5 h-5 md:w-6 md:h-6" :stroke-width="2" />
         </button>
 
         <button v-if="isReadOnly" @click="exitReadOnly" class="text-xs md:text-sm bg-gray-800 text-white px-2 md:px-3 py-1.5 rounded-lg hover:bg-gray-700 transition cursor-pointer">
@@ -56,7 +56,7 @@
         
         <template v-if="!user && !isReadOnly">
           <button @click="showAuthModal = true" class="text-xs md:text-sm bg-blue-600 text-white px-3 md:px-4 py-1.5 md:py-2 rounded-lg font-bold hover:bg-blue-700 transition shadow-sm flex items-center gap-1 cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path></svg>
+            <LogIn class="w-4 h-4" :stroke-width="2.25" />
             <span class="hidden sm:inline">ログイン / 同期</span>
             <span class="sm:hidden">ログイン</span>
           </button>
@@ -69,19 +69,19 @@
               <span v-if="!isOnline" class="text-[10px] text-red-500 font-bold px-0.5" title="圏外（データは端末内に保存されています）">圏外</span>
               <template v-else>
                 <span v-if="isSaving" class="text-[10px] text-gray-400" title="保存中">
-                  <svg class="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+                  <Loader2 class="w-3 h-3 animate-spin" :stroke-width="2" />
                 </span>
                 <span v-else class="text-[10px] text-green-500" title="保存完了">
-                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                  <Check class="w-3 h-3" :stroke-width="2.5" />
                 </span>
               </template>
             </div>
             <button @click="showShareModal = true" class="text-xs md:text-sm bg-pink-50 text-pink-600 border border-pink-200 p-1.5 md:px-3 md:py-1.5 rounded-lg hover:bg-pink-100 transition flex items-center gap-1 font-bold cursor-pointer" title="共有">
-              <svg class="h-4 w-4 md:h-4 md:w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" /></svg>
+              <Share2 class="h-4 w-4" :stroke-width="2.25" />
               <span class="hidden md:inline">共有</span>
             </button>
             <button @click="signOut" class="text-gray-500 hover:text-gray-800 p-1.5 md:p-0 transition flex items-center gap-1 cursor-pointer" title="ログアウト">
-              <svg class="w-5 h-5 md:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+              <LogOut class="w-5 h-5 md:hidden" :stroke-width="1.75" />
               <span class="text-xs underline hidden md:block">ログアウト</span>
             </button>
           </div>
@@ -117,7 +117,7 @@
               <span>🗺️</span>
               <span>会場マップ</span>
             </h1>
-            <span v-if="targetSpace && !focusedMapCircle" class="text-xs font-bold bg-pink-100 text-pink-800 border border-pink-200 px-2 py-0.5 rounded-full flex items-center gap-1 shadow-xs truncate">
+            <span v-if="targetSpace && !focusedMapCircle" class="text-xs font-bold bg-pink-100 text-pink-800 border border-pink-200 px-2 py-0.5 rounded-full flex items-center gap-1 shadow-sm truncate">
               <span class="truncate">📍 {{ targetSpace }}</span>
               <button @click="clearMapFocus" class="hover:text-pink-950 ml-0.5 cursor-pointer" title="ターゲットピンを消す">×</button>
             </span>
@@ -125,13 +125,13 @@
 
           <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
             <!-- 公式会場マップPDFリンク -->
-            <a href="/map.pdf" target="_blank" class="text-[11px] font-bold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-2 py-1 rounded-lg flex items-center gap-1 transition shadow-xs" title="公式会場マップPDFを開く / 印刷・保存">
+            <a href="/map.pdf" target="_blank" class="text-[11px] font-bold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-2 py-1 rounded-lg flex items-center gap-1 transition shadow-sm" title="公式会場マップPDFを開く / 印刷・保存">
               <span>📄 PDF ↗</span>
             </a>
 
             <!-- ★ 巡回ルート描画 ON/OFF トグル -->
             <button @click="toggleRouteOverlay"
-                    class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg border transition flex items-center gap-1 shrink-0 cursor-pointer shadow-xs"
+                    class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg border transition flex items-center gap-1 shrink-0 cursor-pointer shadow-sm"
                     :class="showRouteOverlay ? 'bg-rose-600 text-white border-rose-700 ring-2 ring-rose-200' : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'"
                     title="入口起点・通路グラフ沿いの巡回ルート線と訪問順番号を表示">
               <span>🧭 ルート: {{ showRouteOverlay ? 'ON' : 'OFF' }}</span>
@@ -140,7 +140,7 @@
 
             <!-- 買物中マップモード ON/OFF トグル (リスト登録サークルを発光強調) -->
             <button @click="toggleShoppingMapMode"
-                    class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg border transition flex items-center gap-1.5 shrink-0 cursor-pointer shadow-xs"
+                    class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg border transition flex items-center gap-1.5 shrink-0 cursor-pointer shadow-sm"
                     :class="isShoppingMapMode ? 'bg-pink-600 text-white border-pink-700 ring-2 ring-pink-300 animate-pulse' : 'bg-pink-50 text-pink-700 border-pink-200 hover:bg-pink-100'"
                     title="買い物リストに入れたサークルをマップ上で大きく発光させ、買い回りやすくする専用モード">
               <span>📍 買物中: {{ isShoppingMapMode ? 'ON' : 'OFF' }}</span>
@@ -148,7 +148,7 @@
 
             <!-- 買い物リストプロット ON/OFF トグル -->
             <button @click="showListPins = !showListPins"
-                    class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg border transition flex items-center gap-1.5 shrink-0 cursor-pointer shadow-xs"
+                    class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg border transition flex items-center gap-1.5 shrink-0 cursor-pointer shadow-sm"
                     :class="showListPins ? 'bg-slate-800 text-white border-slate-900' : 'bg-gray-100 text-gray-600 border-gray-200 hover:bg-gray-200'">
               <span>🛒 リスト表示: {{ showListPins ? 'ON' : 'OFF' }}</span>
               <span v-if="showListPins" class="px-1.5 py-0.2 bg-white/20 rounded text-[10px] font-mono">{{ activeListMapPins.length }}</span>
@@ -178,16 +178,16 @@
             <!-- 巡回順切替: 優先度順(デフォルト) / 最短順 -->
             <div class="flex items-center gap-1">
               <span class="font-extrabold text-rose-900">順路:</span>
-              <div class="inline-flex rounded-md bg-white p-0.5 border border-rose-200 shadow-2xs">
+              <div class="inline-flex rounded-md bg-white p-0.5 border border-rose-200 shadow-sm">
                 <button type="button" @click="routeOrderMode = 'priority'"
                         class="px-2 py-0.5 rounded text-[10px] font-extrabold transition cursor-pointer"
-                        :class="routeOrderMode === 'priority' ? 'bg-rose-600 text-white shadow-2xs' : 'text-slate-600 hover:bg-rose-50'"
+                        :class="routeOrderMode === 'priority' ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-600 hover:bg-rose-50'"
                         title="優先度 S→A→B→未 の大枠を守り、各優先度内を最短化（完売リスク回避）">
                   優先度順
                 </button>
                 <button type="button" @click="routeOrderMode = 'shortest'"
                         class="px-2 py-0.5 rounded text-[10px] font-extrabold transition cursor-pointer"
-                        :class="routeOrderMode === 'shortest' ? 'bg-rose-600 text-white shadow-2xs' : 'text-slate-600 hover:bg-rose-50'"
+                        :class="routeOrderMode === 'shortest' ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-600 hover:bg-rose-50'"
                         title="優先度を問わず会場入口から全体を最短距離で一筆書き巡回">
                   最短順
                 </button>
@@ -224,7 +224,7 @@
         </div>
 
         <!-- PC用マップビューポートラッパー (ズームボタンとアクションバーをスクロール領域外に固定) -->
-        <div class="relative flex-1 min-h-[220px] flex flex-col rounded-xl border border-gray-200 bg-white shadow-inner overflow-hidden">
+        <div class="relative flex-1 min-h-[220px] flex flex-col rounded-xl border border-gray-200 bg-white  overflow-hidden">
           <!-- 固定ズームコントロール (スクロールしても常に右下に固定・アクションバーまたはピルバー表示時は自動で上に退避) -->
           <div class="absolute right-3 flex flex-col gap-1.5 z-20 transition-all duration-200"
                :class="(focusedMapCircle || (isShoppingMapMode && unboughtListMapPins.length > 0)) ? 'bottom-16' : 'bottom-3'">
@@ -267,9 +267,9 @@
               <div v-else class="flex flex-col items-center justify-center p-8 text-center bg-gray-50 border-2 border-dashed border-gray-300 rounded-xl m-6 space-y-3">
                 <div class="text-3xl">🗺️</div>
                 <p class="text-sm font-bold text-gray-700">会場マップ画像の取得に失敗しました</p>
-                <p class="text-xs text-gray-500">オフラインキャッシュが未完了の場合は公式PDFマップもご利用いただけます。</p>
+                <p class="text-xs text-gray-500">端末への保存が未完了の場合は公式PDFマップもご利用いただけます。</p>
                 <div class="flex items-center gap-2">
-                  <button @click="retryMapImage" class="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-bold shadow hover:bg-blue-700 cursor-pointer">再試行</button>
+                  <button @click="retryMapImage" class="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-bold shadow-sm hover:bg-blue-700 cursor-pointer">再試行</button>
                   <a href="/map.pdf" target="_blank" class="px-3 py-1.5 bg-gray-200 text-gray-700 rounded-lg text-xs font-bold hover:bg-gray-300">📄 PDFマップを開く</a>
                 </div>
               </div>
@@ -367,7 +367,7 @@
 
           <!-- ★ 買物中モード専用: 未購入サークルクイックピルバー (PC) -->
           <div v-if="isShoppingMapMode && unboughtListMapPins.length > 0 && !focusedMapCircle"
-               class="absolute bottom-2 inset-x-2 z-20 bg-slate-950/90 backdrop-blur-md text-white rounded-xl px-2.5 py-1.5 shadow-xl flex items-center gap-1.5 overflow-x-auto border border-pink-500/40 custom-scrollbar">
+               class="absolute bottom-2 inset-x-2 z-20 bg-slate-950/90 backdrop-blur-md text-white rounded-xl px-2.5 py-1.5 shadow-md flex items-center gap-1.5 overflow-x-auto border border-pink-500/40 custom-scrollbar">
             <span class="text-[10px] font-extrabold text-pink-400 shrink-0 flex items-center gap-1">
               <span class="animate-pulse">🎯</span>{{ showRouteOverlay ? '巡回順:' : '未購入:' }}
             </span>
@@ -381,7 +381,7 @@
           </div>
 
           <!-- ★ マップ選択中サークルのクイックアクションバー (PC: マップ下部オーバーレイ固定でガタつき防止) -->
-          <div v-if="focusedMapCircle" class="absolute bottom-2 inset-x-2 z-20 bg-slate-900/95 backdrop-blur-xs text-white rounded-xl px-3 py-2 shadow-lg flex items-center justify-between gap-2 border border-slate-700">
+          <div v-if="focusedMapCircle" class="absolute bottom-2 inset-x-2 z-20 bg-slate-900/95 backdrop-blur-xs text-white rounded-xl px-3 py-2 shadow-md flex items-center justify-between gap-2 border border-slate-700">
             <div class="flex items-center gap-2 min-w-0 flex-1">
               <!-- 前後サークル順送りボタン (リスト複数登録時) -->
               <div v-if="spaceOrderedListPins.length > 1" class="flex items-center gap-0.5 shrink-0">
@@ -403,7 +403,7 @@
 
             <div class="flex items-center gap-1.5 shrink-0">
               <button @click="openDetails(focusedMapCircle)"
-                      class="px-2.5 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-lg text-xs font-extrabold transition cursor-pointer flex items-center gap-1 shadow-xs">
+                      class="px-2.5 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-lg text-xs font-extrabold transition cursor-pointer flex items-center gap-1 shadow-sm">
                 <span>📸</span>
                 <span>詳細</span>
               </button>
@@ -439,7 +439,7 @@
               <div class="flex flex-wrap gap-1">
                 <button v-for="block in blocks" :key="'pc_b_'+block" @click="selectBlockAndFocusMap(block)"
                         class="min-w-[32px] h-7 px-2 rounded-lg text-xs font-extrabold transition-all cursor-pointer"
-                        :class="filterBlock === block ? 'bg-blue-600 text-white shadow-xs ring-2 ring-blue-300' : 'bg-white text-gray-700 border border-gray-200 hover:bg-blue-50 hover:border-blue-200'">
+                        :class="filterBlock === block ? 'bg-blue-600 text-white shadow-sm ring-2 ring-blue-300' : 'bg-white text-gray-700 border border-gray-200 hover:bg-blue-50 hover:border-blue-200'">
                   {{ block }}
                 </button>
               </div>
@@ -454,25 +454,30 @@
       <div class="flex-1 flex flex-col h-full overflow-hidden bg-gray-50 relative min-w-0">
         
         <!-- PC専用タブヘッダー (レジモード時は非表示にして全画面化) -->
-        <div v-show="activeTab !== 'register'" ref="pcTabBarRef" class="hidden md:flex border-b bg-white shadow-xs z-10 flex-shrink-0 relative">
+        <div v-show="activeTab !== 'register'" ref="pcTabBarRef" class="hidden md:flex border-b bg-white shadow-sm z-10 flex-shrink-0 relative">
           <button :ref="(el) => setPcTabBtnRef('search', el)" @click="activeTab = 'search'" :class="activeTab === 'search' ? 'text-blue-700 bg-blue-50/50' : 'text-gray-500 hover:bg-gray-50'" class="flex-1 py-3 border-b-2 border-transparent font-extrabold text-sm transition-colors flex justify-center items-center gap-1.5 cursor-pointer">
-            <span>🔍 サークルを探す</span>
-            <span class="text-xs px-2 py-0.5 rounded-full" :class="activeTab === 'search' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-500'">{{ filteredCircles.length }}</span>
+            <Search class="w-4 h-4 shrink-0" :stroke-width="2.5" />
+            <span>サークルを探す</span>
+            <span class="text-xs px-2 py-0.5 rounded-full tabular-nums" :class="activeTab === 'search' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-500'">{{ filteredCircles.length }}</span>
           </button>
           <button :ref="(el) => setPcTabBtnRef('list', el)" @click="activeTab = 'list'" :class="activeTab === 'list' ? 'text-pink-600 bg-pink-50/50' : 'text-gray-500 hover:bg-gray-50'" class="flex-1 py-3 border-b-2 border-transparent font-extrabold text-sm transition-colors flex justify-center items-center gap-2 cursor-pointer">
-            <span>📝 買い物リスト</span>
-            <span class="bg-pink-100 text-pink-700 px-2 py-0.5 rounded-full text-xs shadow-xs">{{ savedCount }}</span>
+            <ListChecks class="w-4 h-4 shrink-0" :stroke-width="2.5" />
+            <span>買い物リスト</span>
+            <span class="bg-pink-100 text-pink-700 px-2 py-0.5 rounded-full text-xs shadow-sm tabular-nums">{{ savedCount }}</span>
           </button>
           <button :ref="(el) => setPcTabBtnRef('memo', el)" @click="activeTab = 'memo'" :class="activeTab === 'memo' ? 'text-emerald-700 bg-emerald-50/50' : 'text-gray-500 hover:bg-gray-50'" class="flex-1 py-3 border-b-2 border-transparent font-extrabold text-sm transition-colors flex justify-center items-center gap-1.5 cursor-pointer">
-            <span>⏰ 準備・予定</span>
-            <span v-if="timelineEvents.length > 0" class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-xs font-mono font-bold shadow-xs">{{ timelineEvents.length }}</span>
+            <CalendarClock class="w-4 h-4 shrink-0" :stroke-width="2.5" />
+            <span>準備・予定</span>
+            <span v-if="timelineEvents.length > 0" class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-xs font-mono font-bold shadow-sm">{{ timelineEvents.length }}</span>
           </button>
           <button :ref="(el) => setPcTabBtnRef('prep', el)" @click="activeTab = 'prep'" :class="activeTab === 'prep' ? 'text-teal-700 bg-teal-50/50' : 'text-gray-500 hover:bg-gray-50'" class="flex-1 py-3 border-b-2 border-transparent font-extrabold text-sm transition-colors flex justify-center items-center gap-1.5 cursor-pointer">
-            <span>🛠️ サークル準備</span>
+            <Wrench class="w-4 h-4 shrink-0" :stroke-width="2.5" />
+            <span>サークル準備</span>
           </button>
           <button v-if="isCircleModeEnabled" :ref="(el) => setPcTabBtnRef('register', el)" @click="activeTab = 'register'" :class="activeTab === 'register' ? 'text-amber-800 bg-amber-50/70' : 'text-gray-500 hover:bg-gray-50'" class="flex-1 py-3 border-b-2 border-transparent font-extrabold text-sm transition-colors flex justify-center items-center gap-1.5 cursor-pointer">
-            <span>🏪 レジ ({{ registerCircle.space_sym }}-{{ registerCircle.space_num }})</span>
-            <span class="bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-full text-[11px] font-bold shadow-2xs">{{ registerCircle.circle_name }}</span>
+            <Store class="w-4 h-4 shrink-0" :stroke-width="2.5" />
+            <span>レジ ({{ registerCircle.space_sym }}-{{ registerCircle.space_num }})</span>
+            <span class="bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-full text-[11px] font-bold shadow-sm">{{ registerCircle.circle_name }}</span>
           </button>
           <span aria-hidden="true"
                 class="tab-indicator bottom-0 left-0 h-0.5 rounded-t-full"
@@ -505,7 +510,7 @@
                   </span>
                 </div>
                 <!-- 公式会場マップPDFリンク -->
-                <a href="/map.pdf" target="_blank" class="text-[11px] font-bold text-blue-600 hover:text-blue-800 bg-blue-50 active:bg-blue-100 border border-blue-200 px-2.5 py-1 rounded-lg flex items-center gap-1 shrink-0 shadow-2xs" title="公式会場マップPDFを開く">
+                <a href="/map.pdf" target="_blank" class="text-[11px] font-bold text-blue-600 hover:text-blue-800 bg-blue-50 active:bg-blue-100 border border-blue-200 px-2.5 py-1 rounded-lg flex items-center gap-1 shrink-0 shadow-sm" title="公式会場マップPDFを開く">
                   <span>📄 PDF ↗</span>
                 </a>
               </div>
@@ -514,20 +519,20 @@
               <div class="grid grid-cols-3 gap-1.5">
                 <!-- スマホ用 巡回ルート ON/OFF トグル -->
                 <button @click="toggleRouteOverlay"
-                        class="text-[11px] font-extrabold py-1.5 px-1.5 rounded-lg border transition flex items-center justify-center gap-1 shrink-0 shadow-2xs active:scale-98"
+                        class="text-[11px] font-extrabold py-1.5 px-1.5 rounded-lg border transition flex items-center justify-center gap-1 shrink-0 shadow-sm active:scale-98"
                         :class="showRouteOverlay ? 'bg-rose-600 text-white border-rose-700 ring-2 ring-rose-200' : 'bg-rose-50 text-rose-700 border-rose-200'">
                   <span>🧭 ルート: {{ showRouteOverlay ? 'ON' : 'OFF' }}</span>
                   <span v-if="showRouteOverlay && activePatrolRoute.orderedStops.length > 0" class="px-1 bg-white/20 rounded text-[9px] font-mono">{{ activePatrolRoute.orderedStops.length }}</span>
                 </button>
                 <!-- スマホ用 買物中マップモード ON/OFF トグル -->
                 <button @click="toggleShoppingMapMode"
-                        class="text-[11px] font-extrabold py-1.5 px-1.5 rounded-lg border transition flex items-center justify-center gap-1 shrink-0 shadow-2xs active:scale-98"
+                        class="text-[11px] font-extrabold py-1.5 px-1.5 rounded-lg border transition flex items-center justify-center gap-1 shrink-0 shadow-sm active:scale-98"
                         :class="isShoppingMapMode ? 'bg-pink-600 text-white border-pink-700 ring-2 ring-pink-300 animate-pulse' : 'bg-pink-50 text-pink-700 border-pink-200'">
                   <span>📍 買物中: {{ isShoppingMapMode ? 'ON' : 'OFF' }}</span>
                 </button>
                 <!-- スマホ用 リストピン ON/OFF トグル -->
                 <button @click="showListPins = !showListPins"
-                        class="text-[11px] font-extrabold py-1.5 px-1.5 rounded-lg border transition flex items-center justify-center gap-1 shrink-0 shadow-2xs active:scale-98"
+                        class="text-[11px] font-extrabold py-1.5 px-1.5 rounded-lg border transition flex items-center justify-center gap-1 shrink-0 shadow-sm active:scale-98"
                         :class="showListPins ? 'bg-slate-800 text-white border-slate-900' : 'bg-gray-100 text-gray-700 border-gray-300'">
                   <span>🛒 リスト: {{ showListPins ? 'ON' : 'OFF' }}</span>
                   <span v-if="showListPins" class="px-1 bg-white/20 rounded text-[9px] font-mono">{{ activeListMapPins.length }}</span>
@@ -535,7 +540,7 @@
               </div>
 
               <!-- スマホ用 4原色カラー凡例バー -->
-              <div v-if="showListPins" class="flex items-center justify-between px-2.5 py-1 bg-white border border-gray-200 rounded-lg text-[11px] font-bold text-slate-700 shadow-2xs gap-1">
+              <div v-if="showListPins" class="flex items-center justify-between px-2.5 py-1 bg-white border border-gray-200 rounded-lg text-[11px] font-bold text-slate-700 shadow-sm gap-1">
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block ring-1 ring-red-900"></span>S:最優先</span>
                   <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-yellow-400 inline-block ring-1 ring-yellow-800"></span>A:買いたい</span>
@@ -550,17 +555,17 @@
               </div>
 
               <!-- ★ スマホ用 巡回ルート設定＆計画ルート注記バー (ルート表示ON時) -->
-              <div v-if="showRouteOverlay" class="px-2.5 py-1.5 bg-rose-50/90 border border-rose-200 rounded-lg text-[11px] text-slate-700 shadow-2xs space-y-1">
+              <div v-if="showRouteOverlay" class="px-2.5 py-1.5 bg-rose-50/90 border border-rose-200 rounded-lg text-[11px] text-slate-700 shadow-sm space-y-1">
                 <div class="flex items-center justify-between gap-1.5 flex-wrap">
-                  <div class="inline-flex rounded-md bg-white p-0.5 border border-rose-200 shadow-2xs">
+                  <div class="inline-flex rounded-md bg-white p-0.5 border border-rose-200 shadow-sm">
                     <button type="button" @click="routeOrderMode = 'priority'"
                             class="px-2 py-0.5 rounded text-[10px] font-extrabold transition"
-                            :class="routeOrderMode === 'priority' ? 'bg-rose-600 text-white shadow-2xs' : 'text-slate-600'">
+                            :class="routeOrderMode === 'priority' ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-600'">
                       優先度順
                     </button>
                     <button type="button" @click="routeOrderMode = 'shortest'"
                             class="px-2 py-0.5 rounded text-[10px] font-extrabold transition"
-                            :class="routeOrderMode === 'shortest' ? 'bg-rose-600 text-white shadow-2xs' : 'text-slate-600'">
+                            :class="routeOrderMode === 'shortest' ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-600'">
                       最短順
                     </button>
                   </div>
@@ -592,9 +597,9 @@
                 <!-- 固定ズームコントロール (スクロールしても流れない・アクションバーまたはピルバー表示時は上に自動退避) -->
                 <div class="absolute right-3 flex flex-col gap-1.5 z-20 transition-all duration-200"
                      :class="(focusedMapCircle || (isShoppingMapMode && unboughtListMapPins.length > 0)) ? 'bottom-16' : 'bottom-3'">
-                  <button @click="changeMapScale(0.25)" class="w-10 h-10 bg-white/95 shadow-lg rounded-xl flex items-center justify-center text-gray-800 font-bold border border-gray-200 active:bg-gray-100 transition" title="拡大">＋</button>
-                  <button @click="mapScale = 1.0" class="w-10 h-7 bg-white/95 shadow-lg rounded-xl flex items-center justify-center text-[10px] text-gray-600 font-bold border border-gray-200 active:bg-gray-100 transition" title="リセット">{{ Math.round(mapScale * 100) }}%</button>
-                  <button @click="changeMapScale(-0.25)" class="w-10 h-10 bg-white/95 shadow-lg rounded-xl flex items-center justify-center text-gray-800 font-bold border border-gray-200 active:bg-gray-100 transition" title="縮小">－</button>
+                  <button @click="changeMapScale(0.25)" class="w-10 h-10 bg-white/95 shadow-md rounded-xl flex items-center justify-center text-gray-800 font-bold border border-gray-200 active:bg-gray-100 transition" title="拡大">＋</button>
+                  <button @click="mapScale = 1.0" class="w-10 h-7 bg-white/95 shadow-md rounded-xl flex items-center justify-center text-[10px] text-gray-600 font-bold border border-gray-200 active:bg-gray-100 transition" title="リセット">{{ Math.round(mapScale * 100) }}%</button>
+                  <button @click="changeMapScale(-0.25)" class="w-10 h-10 bg-white/95 shadow-md rounded-xl flex items-center justify-center text-gray-800 font-bold border border-gray-200 active:bg-gray-100 transition" title="縮小">－</button>
                 </div>
 
                 <!-- スクロール領域本体 -->
@@ -625,9 +630,9 @@
                <div v-else class="flex flex-col items-center justify-center p-8 text-center bg-gray-50 border-2 border-dashed border-gray-300 rounded-xl m-6 space-y-3">
                  <div class="text-3xl">🗺️</div>
                  <p class="text-sm font-bold text-gray-700">会場マップ画像の取得に失敗しました</p>
-                 <p class="text-xs text-gray-500">オフラインキャッシュが未完了の場合は公式PDFマップもご利用いただけます。</p>
+                 <p class="text-xs text-gray-500">端末への保存が未完了の場合は公式PDFマップもご利用いただけます。</p>
                  <div class="flex items-center gap-2">
-                   <button @click="retryMapImage" class="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-bold shadow hover:bg-blue-700">再試行</button>
+                   <button @click="retryMapImage" class="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-bold shadow-sm hover:bg-blue-700">再試行</button>
                    <a href="/map.pdf" target="_blank" class="px-3 py-1.5 bg-gray-200 text-gray-700 rounded-lg text-xs font-bold hover:bg-gray-300">📄 PDFマップを開く</a>
                  </div>
                </div>
@@ -718,7 +723,7 @@
 
                 <!-- ★ 買物中モード専用: 未購入サークルクイックピルバー (スマホ) -->
                 <div v-if="isShoppingMapMode && unboughtListMapPins.length > 0 && !focusedMapCircle"
-                     class="absolute bottom-2 inset-x-2 z-20 bg-slate-950/90 backdrop-blur-md text-white rounded-xl px-2 py-1.5 shadow-xl flex items-center gap-1.5 overflow-x-auto border border-pink-500/40 custom-scrollbar">
+                     class="absolute bottom-2 inset-x-2 z-20 bg-slate-950/90 backdrop-blur-md text-white rounded-xl px-2 py-1.5 shadow-md flex items-center gap-1.5 overflow-x-auto border border-pink-500/40 custom-scrollbar">
                   <span class="text-[10px] font-extrabold text-pink-400 shrink-0 flex items-center gap-1">
                     <span class="animate-pulse">🎯</span>{{ showRouteOverlay ? '巡回順:' : '未購入:' }}
                   </span>
@@ -732,7 +737,7 @@
                 </div>
 
                 <!-- ★ マップ選択中サークルのクイックアクションバー (スマホ: マップ下部オーバーレイ固定でガタつき防止) -->
-                <div v-if="focusedMapCircle" class="absolute bottom-2 inset-x-2 z-20 bg-slate-900/95 backdrop-blur-xs text-white rounded-xl p-2 shadow-lg flex items-center justify-between gap-1.5 border border-slate-700">
+                <div v-if="focusedMapCircle" class="absolute bottom-2 inset-x-2 z-20 bg-slate-900/95 backdrop-blur-xs text-white rounded-xl p-2 shadow-md flex items-center justify-between gap-1.5 border border-slate-700">
                   <div class="flex items-center gap-1.5 min-w-0 flex-1">
                     <div v-if="spaceOrderedListPins.length > 1" class="flex items-center gap-0.5 shrink-0">
                       <button @click="stepMapPin(-1)" class="w-7 h-7 rounded-lg bg-slate-800 active:bg-slate-700 text-slate-200 flex items-center justify-center text-xs font-bold">◀</button>
@@ -769,7 +774,7 @@
               </div>
             </div>
 
-            <div class="bg-white rounded-2xl p-3.5 shadow-xs border border-gray-200/80">
+            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-gray-200/80">
               <div class="flex justify-between items-center mb-2.5">
                 <h2 class="text-xs font-extrabold text-gray-700">🧭 配置ブロックで位置確認＆絞り込み</h2>
                 <button v-if="filterBlock" @click="activeTab = 'search'" class="text-[11px] font-bold text-blue-600 hover:underline">
@@ -791,9 +796,9 @@
                探す (検索) タブ
           ========================================== -->
           <div v-show="activeTab === 'search'" class="flex flex-col min-h-full pb-28 md:pb-8">
-            <div class="p-2.5 md:p-3.5 bg-gray-50/95 backdrop-blur-md sticky top-0 z-20 border-b border-gray-200 shadow-xs space-y-2">
+            <div class="p-2.5 md:p-3.5 bg-gray-50/95 backdrop-blur-md sticky top-0 z-20 border-b border-gray-200 shadow-sm space-y-2">
               <!-- 検索入力ボックス -->
-              <div class="relative shadow-xs rounded-xl overflow-hidden bg-white border border-gray-300 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 transition-all">
+              <div class="relative shadow-sm rounded-xl overflow-hidden bg-white border border-gray-300 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 transition-all">
                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                   <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                 </div>
@@ -825,12 +830,13 @@
                   <!-- 新着順切替トグル -->
                   <button @click="searchSortOrder = searchSortOrder === 'recent' ? 'space' : 'recent'"
                           type="button"
-                          class="min-h-[34px] px-2.5 py-1 rounded-xl text-xs font-bold border transition flex items-center gap-1 shadow-xs shrink-0 cursor-pointer select-none"
+                          class="min-h-[34px] px-2.5 py-1 rounded-xl text-xs font-bold border transition flex items-center gap-1 shadow-sm shrink-0 cursor-pointer select-none"
                           :class="searchSortOrder === 'recent'
-                            ? 'bg-gradient-to-r from-rose-500 to-orange-500 border-rose-500 text-white ring-1 ring-rose-300'
+                            ? 'bg-rose-600 border-rose-600 text-white ring-1 ring-rose-300'
                             : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'"
                           title="直近でお品書きや頒布物が登録・更新されたサークルを新しい順に表示します">
-                    <span>{{ searchSortOrder === 'recent' ? '🆕 新着順' : '🆕 新着' }}</span>
+                    <Sparkles class="w-3.5 h-3.5 shrink-0" :stroke-width="2.25" />
+                    <span>{{ searchSortOrder === 'recent' ? '新着順' : '新着' }}</span>
                     <span v-if="recentOshinagakiCount > 0"
                           class="px-1.5 py-0.2 rounded-full text-[10px] font-mono font-extrabold"
                           :class="searchSortOrder === 'recent' ? 'bg-white text-rose-600' : 'bg-rose-100 text-rose-700'">
@@ -841,9 +847,10 @@
                   <!-- 絞り込みボトムシートを開くボタン -->
                   <button @click="showSearchFilters = true"
                           type="button"
-                          class="min-h-[34px] px-3 py-1 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 shadow-xs cursor-pointer select-none"
+                          class="min-h-[34px] px-3 py-1 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 shadow-sm cursor-pointer select-none"
                           :class="activeSearchFilterCount > 0 ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'">
-                    <span>🌪️ 絞り込み</span>
+                    <SlidersHorizontal class="w-3.5 h-3.5 shrink-0" :stroke-width="2.25" />
+                    <span>絞り込み</span>
                     <span v-if="activeSearchFilterCount > 0" class="px-1.5 py-0.2 bg-white text-blue-700 rounded-full text-[10px] font-mono font-extrabold">
                       {{ activeSearchFilterCount }}
                     </span>
@@ -855,14 +862,16 @@
               <div v-if="activeSearchFilterCount > 0" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 custom-scrollbar flex-nowrap">
                 <button v-if="filterHasOshinagaki" @click="filterHasOshinagaki = false"
                         class="text-[11px] font-bold bg-amber-100 text-amber-950 border border-amber-300 px-2 py-0.5 rounded-full flex items-center gap-1 shrink-0 cursor-pointer">
-                  <span>📸 お品書き有</span><span>×</span>
+                  <Camera class="w-3 h-3 shrink-0" :stroke-width="2.25" />
+                  <span>お品書き有</span><span>×</span>
                 </button>
                 <button v-if="filterBlock" @click="selectBlockAndFocusMap(filterBlock, false)"
                         class="text-[11px] font-bold bg-blue-100 text-blue-800 border border-blue-300 px-2 py-0.5 rounded-full flex items-center gap-1 shrink-0 cursor-pointer">
-                  <span>📍 {{ filterBlock }}</span><span>×</span>
+                  <MapPin class="w-3 h-3 shrink-0" :stroke-width="2.25" />
+                  <span>{{ filterBlock }}</span><span>×</span>
                 </button>
                 <button v-for="m in selectedMembers" :key="'chip_'+m" @click="toggleMemberFilter(m)"
-                        class="text-[11px] font-bold px-2 py-0.5 rounded-full border flex items-center gap-1 shrink-0 cursor-pointer shadow-2xs"
+                        class="text-[11px] font-bold px-2 py-0.5 rounded-full border flex items-center gap-1 shrink-0 cursor-pointer shadow-sm"
                         :style="getMemberStyle(m)">
                   <span>{{ getMemberMark(m) }}{{ m }}</span><span>×</span>
                 </button>
@@ -872,11 +881,13 @@
                 </button>
                 <button v-if="filterRecentOnly" @click="filterRecentOnly = false"
                         class="text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-300 px-2 py-0.5 rounded-full flex items-center gap-1 shrink-0 cursor-pointer">
-                  <span>🆕 48h新着のみ</span><span>×</span>
+                  <Sparkles class="w-3 h-3 shrink-0" :stroke-width="2.25" />
+                  <span>48h新着のみ</span><span>×</span>
                 </button>
                 <button v-if="hideAbsent" @click="hideAbsent = false"
-                        class="text-[11px] font-bold bg-slate-800 text-white px-2 py-0.5 rounded-full flex items-center gap-1 shrink-0 cursor-pointer shadow-2xs">
-                  <span>🚫 欠席非表示</span><span>×</span>
+                        class="text-[11px] font-bold bg-slate-800 text-white px-2 py-0.5 rounded-full flex items-center gap-1 shrink-0 cursor-pointer shadow-sm">
+                  <Ban class="w-3 h-3 shrink-0" :stroke-width="2.25" />
+                  <span>欠席非表示</span><span>×</span>
                 </button>
               </div>
             </div>
@@ -887,11 +898,11 @@
                 <div v-if="showSearchFilters"
                      @click.self="showSearchFilters = false"
                      class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-4">
-                  <div class="bottom-sheet-panel bg-white w-full md:max-w-lg rounded-t-3xl md:rounded-2xl shadow-2xl max-h-[85vh] flex flex-col overflow-hidden" style="--modal-origin: bottom center;">
+                  <div class="bottom-sheet-panel bg-white w-full md:max-w-lg rounded-t-3xl md:rounded-2xl shadow-md max-h-[85vh] flex flex-col overflow-hidden" style="--modal-origin: bottom center;">
                   <!-- シートヘッダー -->
                   <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between shrink-0">
                     <div class="flex items-center gap-2">
-                      <span class="text-base">🌪️</span>
+                      <SlidersHorizontal class="w-4 h-4 text-blue-600 shrink-0" :stroke-width="2.25" />
                       <h3 class="font-extrabold text-sm md:text-base text-gray-900">サークルの絞り込み</h3>
                       <span v-if="activeSearchFilterCount > 0" class="text-[11px] font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full">
                         {{ activeSearchFilterCount }}件選択中
@@ -899,7 +910,7 @@
                     </div>
                     <button @click="showSearchFilters = false"
                             class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center font-bold cursor-pointer">
-                      ✕
+                      <X class="w-4 h-4" :stroke-width="2.25" />
                     </button>
                   </div>
 
@@ -913,19 +924,22 @@
                                 type="button"
                                 class="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 cursor-pointer"
                                 :class="filterHasOshinagaki ? 'bg-amber-100 border-amber-400 text-amber-950 ring-1 ring-amber-300' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'">
-                          <span>📸 お品書き公開済のみ</span>
+                          <Camera class="w-3.5 h-3.5 shrink-0" :stroke-width="2.25" />
+                          <span>お品書き公開済のみ</span>
                         </button>
                         <button @click="filterRecentOnly = !filterRecentOnly"
                                 type="button"
                                 class="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 cursor-pointer"
-                                :class="filterRecentOnly ? 'bg-gradient-to-r from-rose-500 to-orange-500 text-white border-rose-500 shadow-2xs' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'">
-                          <span>🆕 直近48時間更新 ({{ recentOshinagakiCount }}件)</span>
+                                :class="filterRecentOnly ? 'bg-rose-600 text-white border-rose-600 shadow-sm' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'">
+                          <Sparkles class="w-3.5 h-3.5 shrink-0" :stroke-width="2.25" />
+                          <span>直近48時間更新 ({{ recentOshinagakiCount }}件)</span>
                         </button>
                         <button @click="hideAbsent = !hideAbsent"
                                 type="button"
                                 class="min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 cursor-pointer"
-                                :class="hideAbsent ? 'bg-slate-800 text-white border-slate-900 shadow-2xs' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'">
-                          <span>🚫 欠席・不参加を除く{{ absentCirclesCount > 0 ? ` (${absentCirclesCount}件)` : '' }}</span>
+                                :class="hideAbsent ? 'bg-slate-800 text-white border-slate-900 shadow-sm' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'">
+                          <Ban class="w-3.5 h-3.5 shrink-0" :stroke-width="2.25" />
+                          <span>欠席・不参加を除く{{ absentCirclesCount > 0 ? ` (${absentCirclesCount}件)` : '' }}</span>
                         </button>
                       </div>
                     </div>
@@ -941,7 +955,7 @@
                         </button>
                         <button v-for="b in blocks" :key="'sb_'+b" @click="selectBlockAndFocusMap(b, false)"
                                 class="min-w-[38px] min-h-[36px] px-2.5 py-1 text-xs font-extrabold rounded-xl border transition cursor-pointer"
-                                :class="filterBlock === b ? 'bg-blue-600 border-blue-600 text-white shadow-xs' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'">
+                                :class="filterBlock === b ? 'bg-blue-600 border-blue-600 text-white shadow-sm' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'">
                           {{ b }}
                         </button>
                       </div>
@@ -965,7 +979,7 @@
                                 @click="toggleMemberFilter(m)"
                                 class="min-h-[36px] px-3 py-1 text-xs font-bold rounded-full border flex items-center gap-1 transition cursor-pointer"
                                 :style="isMemberSelected(m) ? getMemberStyle(m) : {}"
-                                :class="!isMemberSelected(m) ? 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50' : 'opacity-100 ring-2 ring-offset-1 ring-blue-500 font-black shadow-xs'">
+                                :class="!isMemberSelected(m) ? 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50' : 'opacity-100 ring-2 ring-offset-1 ring-blue-500 font-black shadow-sm'">
                           <span v-if="isMemberSelected(m)" class="text-[10px] font-black">✓</span>
                           <span>{{ getMemberMark(m) }}</span>
                           <span>{{ m }}</span>
@@ -1012,7 +1026,7 @@
             
             <!-- 配置発表待ちの空状態（通常モードで circles=0 件時） -->
             <div v-if="!isTestMode && circles.length === 0 && !loading" class="p-6 md:p-10 text-center my-4 max-w-lg mx-auto">
-              <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-xs space-y-4">
+              <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm space-y-4">
                 <div class="w-14 h-14 bg-blue-50 border border-blue-200 text-blue-600 rounded-2xl flex items-center justify-center mx-auto text-2xl">📣</div>
                 <div class="space-y-1.5">
                   <p class="font-extrabold text-gray-800 text-sm md:text-base">サークル配置の発表までお待ちください</p>
@@ -1023,7 +1037,7 @@
                 <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
                   <button type="button"
                           @click="activeTab = 'prep'"
-                          class="px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold rounded-xl shadow-xs transition cursor-pointer">
+                          class="px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold rounded-xl shadow-sm transition cursor-pointer">
                     🛠️ サークル準備を見る
                   </button>
                 </div>
@@ -1035,7 +1049,7 @@
               <div class="w-14 h-14 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl">🔍</div>
               <p class="font-bold text-gray-700 text-sm mb-1">条件に一致するサークルが見つかりませんでした</p>
               <p class="text-xs text-gray-500 mb-4">検索ワードや絞り込み条件を変更してみてください</p>
-              <button @click="resetAllFilters" class="px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-xl shadow hover:bg-blue-700 transition cursor-pointer">
+              <button @click="resetAllFilters" class="px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-xl shadow-sm hover:bg-blue-700 transition cursor-pointer">
                 すべての絞り込みを解除
               </button>
             </div>
@@ -1043,7 +1057,7 @@
             <!-- 検索タブのサークル一覧 (一覧性と視認性を両立したコンパクト3段カード) -->
             <ul v-else class="px-2.5 md:px-4 mt-2.5 grid grid-cols-1 xl:grid-cols-2 gap-2.5">
               <li v-for="circle in filteredCircles" :key="circle.circle_id" 
-                  class="p-3 md:p-3.5 rounded-2xl shadow-xs border relative transition-all hover:shadow-md flex flex-col justify-between"
+                  class="p-3 md:p-3.5 rounded-2xl shadow-sm border relative transition-all hover:shadow-md flex flex-col justify-between"
                   :class="[
                     isCircleAbsent(circle.circle_id) ? 'bg-rose-50/40 border-rose-200' : 
                     savedList[circle.circle_id] ? 'bg-white border-pink-300 ring-1 ring-pink-100' : 'bg-white border-gray-200/90'
@@ -1065,7 +1079,7 @@
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <button @click="jumpToMap(circle)"
                             title="タップして会場マップで位置を確認"
-                            class="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-extrabold rounded-lg shadow-xs border transition active:scale-95 cursor-pointer"
+                            class="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-extrabold rounded-lg shadow-sm border transition active:scale-95 cursor-pointer"
                             :class="isCircleAbsent(circle.circle_id) ? 'bg-rose-100 text-rose-800 border-rose-300 line-through' : 'bg-blue-600 text-white border-blue-700 hover:bg-blue-700'">
                       <span>📍</span>
                       <span>{{ circle.space_sym }}-{{ circle.space_num }}</span>
@@ -1074,12 +1088,14 @@
                     <!-- ★ 直近48時間以内にお品書きURLまたは頒布物が更新されたサークルのNEWバッジ -->
                     <span v-if="isRecentOshinagakiUpdate(circle.circle_id)"
                           :title="`お品書き・頒布物情報（${getRelativeUpdateLabel(circle.circle_id)}）`"
-                          class="inline-flex items-center gap-0.5 px-2 py-0.5 bg-gradient-to-r from-rose-500 to-orange-500 text-white text-[10px] font-extrabold rounded-md shadow-2xs">
-                      <span>🆕 新着</span>
+                          class="inline-flex items-center gap-0.5 px-2 py-0.5 bg-rose-600 text-white text-[10px] font-extrabold rounded-md shadow-sm">
+                      <Sparkles class="w-3 h-3 shrink-0" :stroke-width="2.5" />
+                      <span>新着</span>
                     </span>
 
-                    <span v-if="isCircleAbsent(circle.circle_id)" class="inline-flex items-center gap-1 px-2 py-0.5 bg-rose-600 text-white text-[11px] font-bold rounded-md shadow-xs">
-                      <span>🚫 当日不参加</span>
+                    <span v-if="isCircleAbsent(circle.circle_id)" class="inline-flex items-center gap-1 px-2 py-0.5 bg-rose-600 text-white text-[11px] font-bold rounded-md shadow-sm">
+                      <Ban class="w-3 h-3 shrink-0" :stroke-width="2.25" />
+                      <span>当日不参加</span>
                     </span>
 
                     <span v-if="savedList[circle.circle_id]" class="inline-flex items-center gap-0.5 px-2 py-0.5 bg-pink-50 text-pink-700 border border-pink-200 text-[10px] font-extrabold rounded-md">
@@ -1109,7 +1125,7 @@
                       <!-- サークル主 ＆ 売り子 Xリンク -->
                       <a v-for="acc in getCircleAuthorAccounts(circle, circleExtraInfo[circle.circle_id])" :key="'srch_au_'+circle.circle_id+'_'+acc.handle"
                          :href="`https://x.com/${acc.handle}`" target="_blank" @click.stop
-                         class="inline-flex items-center gap-1 text-[11px] bg-gray-900 hover:bg-gray-700 text-white px-2 py-0.5 rounded-md font-bold transition shadow-xs active:scale-95"
+                         class="inline-flex items-center gap-1 text-[11px] bg-gray-900 hover:bg-gray-700 text-white px-2 py-0.5 rounded-md font-bold transition shadow-sm active:scale-95"
                          :title="acc.name ? `サークル主: ${acc.name} (@${acc.handle})` : `サークル主: @${acc.handle}`">
                         <svg class="w-2.5 h-2.5 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
                         <span class="truncate max-w-[130px]">{{ acc.name || ('@' + acc.handle) }}</span>
@@ -1117,7 +1133,7 @@
 
                       <a v-for="acc in getCircleStaffAccounts(circleExtraInfo[circle.circle_id])" :key="'srch_st_'+circle.circle_id+'_'+acc.handle"
                          :href="`https://x.com/${acc.handle}`" target="_blank" @click.stop
-                         class="inline-flex items-center gap-1 text-[11px] bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200 px-2 py-0.5 rounded-md font-bold transition shadow-xs active:scale-95"
+                         class="inline-flex items-center gap-1 text-[11px] bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200 px-2 py-0.5 rounded-md font-bold transition shadow-sm active:scale-95"
                          :title="acc.name ? `売り子: ${acc.name} (@${acc.handle})` : `売り子: @${acc.handle}`">
                         <span class="shrink-0">🤝</span>
                         <span class="truncate max-w-[130px]">{{ acc.name || ('@' + acc.handle) }}</span>
@@ -1129,7 +1145,7 @@
                   <div v-if="circleExtraInfo[circle.circle_id]?.members?.length || circleExtraInfo[circle.circle_id]?.tags?.length" class="flex flex-wrap gap-1">
                     <span v-for="member in (circleExtraInfo[circle.circle_id]?.members || [])" :key="'m_'+member" 
                           @click="toggleMemberFilter(member)"
-                          class="px-2 py-0.5 text-[11px] font-bold rounded-md border shadow-xs flex items-center gap-1 cursor-pointer hover:opacity-80 transition" 
+                          class="px-2 py-0.5 text-[11px] font-bold rounded-md border shadow-sm flex items-center gap-1 cursor-pointer hover:opacity-80 transition" 
                           :class="isMemberSelected(member) ? 'ring-2 ring-offset-1 ring-blue-500 font-black' : ''"
                           :style="getMemberStyle(member)">
                       <span v-if="isMemberSelected(member)" class="text-[9px] font-black">✓</span>
@@ -1197,13 +1213,13 @@
                       済:¥{{ spentPrice.toLocaleString() }} / 予:¥{{ totalPrice.toLocaleString() }}
                     </span>
                     <button @click="toggleManualListHeaderSlim"
-                            class="text-[10px] font-bold text-gray-500 hover:text-gray-800 bg-white border border-gray-200 px-2 py-0.5 rounded-lg flex items-center gap-0.5 cursor-pointer shadow-2xs shrink-0"
+                            class="text-[10px] font-bold text-gray-500 hover:text-gray-800 bg-white border border-gray-200 px-2 py-0.5 rounded-lg flex items-center gap-0.5 cursor-pointer shadow-sm shrink-0"
                             :title="isListHeaderSlim ? '予算・シェア・速報パネルを展開' : 'ヘッダーをスリムに折りたたむ'">
                       <span>{{ isListHeaderSlim ? '▼ 展開' : '▲ スリム' }}</span>
                     </button>
                   </div>
                 </div>
-                <div class="w-full bg-gray-200 rounded-full h-1.5 overflow-hidden shadow-inner">
+                <div class="w-full bg-gray-200 rounded-full h-1.5 overflow-hidden ">
                   <div class="h-1.5 rounded-full transition-all duration-500 ease-out" 
                        :class="isOverBudget ? 'bg-gradient-to-r from-amber-500 via-rose-500 to-red-600' : 'bg-gradient-to-r from-blue-500 to-pink-500'"
                        :style="{ width: progressPercent + '%' }"></div>
@@ -1212,13 +1228,13 @@
 
               <!-- ★ 💰 予算上限オーバー警告アラート (通常時のみ大型表示、スリム時は上部にインライン縮小) -->
               <div v-if="(isOverBudget || isSpentOverBudget) && !isListHeaderSlim" 
-                   class="bg-gradient-to-r from-rose-50 via-amber-50 to-rose-50 border border-rose-300 rounded-2xl p-2.5 sm:p-3 flex items-center justify-between gap-2 shadow-xs transition-all duration-200">
+                   class="bg-rose-50 border border-rose-300 rounded-2xl p-2.5 sm:p-3 flex items-center justify-between gap-2 shadow-sm transition-all duration-200">
                 <div class="flex items-center gap-2 min-w-0">
-                  <div class="w-7 h-7 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-bold text-sm shrink-0 shadow-xs animate-pulse">
+                  <div class="w-7 h-7 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-bold text-sm shrink-0 shadow-sm animate-pulse">
                     ⚠️
                   </div>
                   <div class="min-w-0">
-                    <div class="text-xs font-black text-rose-900 flex items-center gap-1.5 flex-wrap">
+                    <div class="text-xs font-black text-rose-900 flex items-center gap-1.5 flex-wrap tabular-nums">
                       <span v-if="isSpentOverBudget">購入額が予算上限を +¥{{ overSpentAmount.toLocaleString() }} 超過！</span>
                       <span v-else>予定総額が予算（¥{{ budgetAmount.toLocaleString() }}）を +¥{{ overBudgetAmount.toLocaleString() }} 超過！</span>
                       <span class="text-[10px] bg-rose-200/80 text-rose-900 px-1.5 py-0.2 rounded font-bold">要調整</span>
@@ -1229,13 +1245,13 @@
                   </div>
                 </div>
                 <button @click="openBudgetModal" 
-                        class="text-xs font-bold bg-white hover:bg-rose-50 text-rose-800 border border-rose-300 px-3 py-1.5 rounded-xl shrink-0 transition shadow-2xs cursor-pointer">
+                        class="text-xs font-bold bg-white hover:bg-rose-50 text-rose-800 border border-rose-300 px-3 py-1.5 rounded-xl shrink-0 transition shadow-sm cursor-pointer">
                   予算を変更
                 </button>
               </div>
 
               <!-- ツールバー ＆ 予算サマリー -->
-              <div class="bg-white rounded-2xl shadow-xs border border-gray-200/90 p-2 md:p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="bg-white rounded-2xl shadow-sm border border-gray-200/90 p-2 md:p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <!-- 左側: ソート ＆ 未購入フィルタ ＆ 当日コンパクト表示トグル -->
                 <div class="flex items-center justify-between sm:justify-start gap-1.5 flex-wrap">
                   <div class="flex items-center gap-1 flex-wrap">
@@ -1250,12 +1266,12 @@
                     <div v-if="sortOrder === 'route'" class="inline-flex rounded-xl bg-rose-50 p-0.5 border border-rose-200 h-8 items-center">
                       <button type="button" @click="routeOrderMode = 'priority'"
                               class="px-2 h-6 rounded-lg text-[11px] font-extrabold transition cursor-pointer"
-                              :class="routeOrderMode === 'priority' ? 'bg-rose-600 text-white shadow-2xs' : 'text-rose-800 hover:bg-rose-100'">
+                              :class="routeOrderMode === 'priority' ? 'bg-rose-600 text-white shadow-sm' : 'text-rose-800 hover:bg-rose-100'">
                         優先度順
                       </button>
                       <button type="button" @click="routeOrderMode = 'shortest'"
                               class="px-2 h-6 rounded-lg text-[11px] font-extrabold transition cursor-pointer"
-                              :class="routeOrderMode === 'shortest' ? 'bg-rose-600 text-white shadow-2xs' : 'text-rose-800 hover:bg-rose-100'">
+                              :class="routeOrderMode === 'shortest' ? 'bg-rose-600 text-white shadow-sm' : 'text-rose-800 hover:bg-rose-100'">
                         最短順
                       </button>
                     </div>
@@ -1271,7 +1287,7 @@
                     <!-- ★ 当日買い回り用 コンパクト表示モード切替 -->
                     <button @click="toggleListCompactMode"
                             type="button"
-                            class="h-8 px-2.5 rounded-xl text-xs font-extrabold border transition flex items-center gap-1 cursor-pointer select-none shadow-2xs"
+                            class="h-8 px-2.5 rounded-xl text-xs font-extrabold border transition flex items-center gap-1 cursor-pointer select-none shadow-sm"
                             :class="isListCompactMode ? 'bg-slate-800 text-white border-slate-900 ring-2 ring-slate-300' : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'"
                             title="入力欄をたたんで1画面に多くのサークルを表示する当日買い回り向けモード">
                       <span>🏃</span>
@@ -1323,10 +1339,10 @@
                 <p class="font-extrabold text-gray-700 mb-1">表示するサークルがありません</p>
                 <p v-if="hideBought && savedCount > 0" class="text-xs text-gray-500 mt-1 mb-3">（「未購入のみ」フィルターがオンになっています）</p>
                 <p v-else class="text-xs text-gray-500 mt-1 mb-4">「探す」タブから気になるサークルの「＋」ボタンを押して追加しましょう！</p>
-                <button v-if="hideBought && savedCount > 0" @click="hideBought = false" class="px-4 py-2 bg-pink-500 text-white text-xs font-bold rounded-xl shadow hover:bg-pink-600 transition">
+                <button v-if="hideBought && savedCount > 0" @click="hideBought = false" class="px-4 py-2 bg-pink-500 text-white text-xs font-bold rounded-xl shadow-sm hover:bg-pink-600 transition">
                   購入済・完売サークルも表示する
                 </button>
-                <button v-else @click="activeTab = 'search'" class="px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-xl shadow hover:bg-blue-700 transition">
+                <button v-else @click="activeTab = 'search'" class="px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-xl shadow-sm hover:bg-blue-700 transition">
                   🔍 サークルを探しに行く
                 </button>
               </div>
@@ -1336,10 +1352,10 @@
                   <!-- ★ ブロック区切りヘッダー (配置順ソート時のみ自動挿入、グリッド全幅) -->
                   <li v-if="shouldShowBlockHeader(circle, index)" 
                       class="col-span-full pt-3 pb-1 first:pt-0">
-                    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-gradient-to-r from-slate-100 via-slate-50 to-white border border-slate-200/90 shadow-2xs">
+                    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-100 border border-slate-200/90 shadow-sm">
                       <!-- 左側: ブロックバッジ & 周回状況 -->
                       <div class="flex items-center gap-2 flex-wrap min-w-0">
-                        <span class="inline-flex items-center justify-center px-2.5 py-1 bg-slate-800 text-white font-black text-xs md:text-sm rounded-lg shadow-xs tracking-wide">
+                        <span class="inline-flex items-center justify-center px-2.5 py-1 bg-slate-800 text-white font-black text-xs md:text-sm rounded-lg shadow-sm tracking-wide">
                           {{ circle.space_sym }} ブロック
                         </span>
 
@@ -1371,7 +1387,7 @@
                       <!-- 右側: マップで島を表示ボタン -->
                       <button @click="selectBlockAndFocusMap(circle.space_sym, true)" 
                               type="button"
-                              class="shrink-0 px-2.5 py-1 bg-white hover:bg-blue-50 text-blue-700 hover:text-blue-800 border border-blue-200 hover:border-blue-300 rounded-lg text-xs font-extrabold transition-all shadow-2xs active:scale-95 flex items-center gap-1 cursor-pointer"
+                              class="shrink-0 px-2.5 py-1 bg-white hover:bg-blue-50 text-blue-700 hover:text-blue-800 border border-blue-200 hover:border-blue-300 rounded-lg text-xs font-extrabold transition-all shadow-sm active:scale-95 flex items-center gap-1 cursor-pointer"
                               title="マップ上でこの島（ブロック）の位置を表示">
                         <span>📍</span>
                         <span class="hidden sm:inline">マップで</span>
@@ -1396,14 +1412,14 @@
                       <div class="flex items-center gap-1.5 flex-wrap min-w-0 flex-1">
                         <!-- ★ 巡回ルート訪問順バッジ -->
                         <span v-if="patrolOrderMap[circle.circle_id]"
-                              class="inline-flex items-center justify-center px-1.5 py-0.5 text-[11px] font-black rounded-lg bg-slate-900 text-white border border-slate-700 shadow-2xs shrink-0 font-mono"
+                              class="inline-flex items-center justify-center px-1.5 py-0.5 text-[11px] font-black rounded-lg bg-slate-900 text-white border border-slate-700 shadow-sm shrink-0 font-mono"
                               :title="`巡回ルート 訪問順 #${patrolOrderMap[circle.circle_id]}`">
                           #{{ patrolOrderMap[circle.circle_id] }}
                         </span>
 
                         <button @click="jumpToMap(circle)"
                                 title="タップして会場マップで位置を確認"
-                                class="inline-flex items-center gap-0.5 px-2 py-0.5 text-xs font-extrabold rounded-lg border shadow-2xs transition active:scale-95 cursor-pointer shrink-0"
+                                class="inline-flex items-center gap-0.5 px-2 py-0.5 text-xs font-extrabold rounded-lg border shadow-sm transition active:scale-95 cursor-pointer shrink-0"
                                 :class="isCircleAbsent(circle.circle_id) ? 'bg-rose-100 text-rose-800 border-rose-300 line-through' : 'bg-pink-600 text-white border-pink-700'">
                           <span>📍{{ circle.space_sym }}-{{ circle.space_num }}</span>
                         </button>
@@ -1411,7 +1427,7 @@
                         <!-- 直近更新バッジ -->
                         <span v-if="isRecentOshinagakiUpdate(circle.circle_id)"
                               :title="`お品書き・頒布物情報（${getRelativeUpdateLabel(circle.circle_id)}）`"
-                              class="inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-gradient-to-r from-rose-500 to-orange-500 text-white text-[10px] font-extrabold rounded shadow-2xs shrink-0">
+                              class="inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-rose-600 text-white text-[10px] font-extrabold rounded shadow-sm shrink-0">
                           <span>🆕新着</span>
                         </span>
 
@@ -1481,7 +1497,7 @@
                                 class="col-span-5 min-h-[38px] px-2 py-1.5 rounded-xl font-extrabold text-xs transition flex items-center justify-center gap-1 border select-none cursor-pointer"
                                 :class="savedList[circle.circle_id].bought 
                                   ? 'bg-emerald-100 text-emerald-900 border-emerald-400' 
-                                  : 'bg-pink-600 text-white border-pink-700 shadow-xs hover:bg-pink-700 active:scale-95'">
+                                  : 'bg-pink-600 text-white border-pink-700 shadow-sm hover:bg-pink-700 active:scale-95'">
                           <span>{{ savedList[circle.circle_id].bought ? '✓ 購入済' : '🛒 済にする' }}</span>
                         </button>
 
@@ -1505,7 +1521,7 @@
                     <div class="absolute top-3 right-3 flex items-center gap-1 z-10">
                       <button v-if="isListCompactMode && expandedCompactCircleId === circle.circle_id"
                               @click="expandedCompactCircleId = null"
-                              class="px-2.5 py-1 bg-slate-800 text-white text-[11px] font-bold rounded-lg shadow hover:bg-slate-700 cursor-pointer">
+                              class="px-2.5 py-1 bg-slate-800 text-white text-[11px] font-bold rounded-lg shadow-sm hover:bg-slate-700 cursor-pointer">
                         ▲ 編集完了
                       </button>
                       <button v-if="!isReadOnly" @click="toggleSave(circle.circle_id)" 
@@ -1537,12 +1553,14 @@
                         <!-- 直近更新バッジ -->
                         <span v-if="isRecentOshinagakiUpdate(circle.circle_id)"
                               :title="`お品書き・頒布物情報（${getRelativeUpdateLabel(circle.circle_id)}）`"
-                              class="inline-flex items-center gap-0.5 px-2 py-0.5 bg-gradient-to-r from-rose-500 to-orange-500 text-white text-[10px] font-extrabold rounded-md shadow-2xs">
-                          <span>🆕 新着</span>
+                              class="inline-flex items-center gap-0.5 px-2 py-0.5 bg-rose-600 text-white text-[10px] font-extrabold rounded-md shadow-sm">
+                          <Sparkles class="w-3 h-3 shrink-0" :stroke-width="2.5" />
+                          <span>新着</span>
                         </span>
 
                         <span v-if="isCircleAbsent(circle.circle_id)" class="inline-flex items-center gap-1 px-2 py-0.5 bg-rose-600 text-white text-xs font-bold rounded-md shadow-sm">
-                          <span>🚫 当日不参加</span>
+                          <Ban class="w-3 h-3 shrink-0" :stroke-width="2.25" />
+                          <span>当日不参加</span>
                         </span>
                         <span v-if="savedList[circle.circle_id].soldout" class="inline-block px-2 py-0.5 bg-rose-100 text-rose-800 text-xs font-bold rounded-md border border-rose-300 shadow-sm">
                           💔 完売・スキップ
@@ -1563,7 +1581,7 @@
 
                           <a v-for="acc in getCircleAuthorAccounts(circle, circleExtraInfo[circle.circle_id])" :key="'lst_au_'+circle.circle_id+'_'+acc.handle"
                              :href="`https://x.com/${acc.handle}`" target="_blank" @click.stop
-                             class="inline-flex items-center gap-1 text-[11px] bg-gray-900 hover:bg-gray-700 text-white px-2 py-0.5 rounded-md font-bold transition shadow-xs active:scale-95"
+                             class="inline-flex items-center gap-1 text-[11px] bg-gray-900 hover:bg-gray-700 text-white px-2 py-0.5 rounded-md font-bold transition shadow-sm active:scale-95"
                              :title="acc.name ? `サークル主: ${acc.name} (@${acc.handle})` : `サークル主: @${acc.handle}`">
                             <svg class="w-2.5 h-2.5 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
                             <span class="truncate max-w-[130px]">{{ acc.name || ('@' + acc.handle) }}</span>
@@ -1571,7 +1589,7 @@
 
                           <a v-for="acc in getCircleStaffAccounts(circleExtraInfo[circle.circle_id])" :key="'lst_st_'+circle.circle_id+'_'+acc.handle"
                              :href="`https://x.com/${acc.handle}`" target="_blank" @click.stop
-                             class="inline-flex items-center gap-1 text-[11px] bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200 px-2 py-0.5 rounded-md font-bold transition shadow-xs active:scale-95"
+                             class="inline-flex items-center gap-1 text-[11px] bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200 px-2 py-0.5 rounded-md font-bold transition shadow-sm active:scale-95"
                              :title="acc.name ? `売り子: ${acc.name} (@${acc.handle})` : `売り子: @${acc.handle}`">
                             <span class="shrink-0">🤝</span>
                             <span class="truncate max-w-[130px]">{{ acc.name || ('@' + acc.handle) }}</span>
@@ -1581,7 +1599,7 @@
 
                       <!-- メンバータグ ＆ 頒布物タグ -->
                       <div v-if="circleExtraInfo[circle.circle_id]?.members?.length || circleExtraInfo[circle.circle_id]?.tags?.length" class="flex flex-wrap gap-1">
-                        <span v-for="member in (circleExtraInfo[circle.circle_id]?.members || [])" :key="'m_'+member" class="px-2 py-0.5 text-[11px] font-bold rounded-md border shadow-xs flex items-center gap-0.5" :style="getMemberStyle(member)">
+                        <span v-for="member in (circleExtraInfo[circle.circle_id]?.members || [])" :key="'m_'+member" class="px-2 py-0.5 text-[11px] font-bold rounded-md border shadow-sm flex items-center gap-0.5" :style="getMemberStyle(member)">
                           <span>{{ getMemberMark(member) }}</span>
                           <span>{{ member }}</span>
                         </span>
@@ -1664,7 +1682,7 @@
                         <button @click="toggleBought(circle.circle_id)"
                                 class="col-span-8 min-h-[44px] py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5 border select-none cursor-pointer"
                                 :class="savedList[circle.circle_id].bought 
-                                  ? 'bg-emerald-100 text-emerald-900 border-emerald-400 ring-2 ring-emerald-300/60 shadow-inner' 
+                                  ? 'bg-emerald-100 text-emerald-900 border-emerald-400 ring-2 ring-emerald-300/60 ' 
                                   : 'bg-pink-600 text-white border-pink-700 shadow-sm hover:bg-pink-700 active:scale-95'">
                           <svg v-if="savedList[circle.circle_id].bought" class="w-4 h-4 text-emerald-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
                           <svg v-else class="w-4 h-4 opacity-95 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
@@ -1675,7 +1693,7 @@
                         <button @click="toggleSoldout(circle.circle_id)"
                                 class="col-span-4 min-h-[44px] py-2.5 px-2 rounded-xl font-extrabold text-xs sm:text-sm transition-all flex items-center justify-center gap-1 border select-none cursor-pointer"
                                 :class="savedList[circle.circle_id].soldout 
-                                  ? 'bg-rose-100 text-rose-900 border-rose-400 ring-2 ring-rose-300/60 shadow-inner' 
+                                  ? 'bg-rose-100 text-rose-900 border-rose-400 ring-2 ring-rose-300/60 ' 
                                   : 'bg-white text-gray-700 border-gray-300 hover:bg-rose-50 hover:text-rose-800 hover:border-rose-300 active:scale-95 shadow-sm'">
                           <span>💔</span>
                           <span class="truncate">{{ savedList[circle.circle_id].soldout ? '完売中' : '完売' }}</span>
@@ -1741,36 +1759,36 @@
     </div>
 
     <!-- スマホ専用ボトムナビゲーション (44px以上のタッチ領域確保 / レジモード時は非表示にして全画面化) -->
-    <div v-show="activeTab !== 'register'" ref="mobileTabBarRef" class="md:hidden bg-white/95 backdrop-blur-md border-t border-gray-200 flex justify-around items-stretch pb-safe fixed bottom-0 w-full z-30 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
+    <div v-show="activeTab !== 'register'" ref="mobileTabBarRef" class="md:hidden bg-white/95 backdrop-blur-md border-t border-gray-200 flex justify-around items-stretch pb-safe fixed bottom-0 w-full z-30 shadow-md">
       <button :ref="(el) => setMobileTabBtnRef('map', el)" @click="activeTab = 'map'" class="flex-1 min-h-[54px] py-2 flex flex-col items-center justify-center gap-0.5 transition-colors relative cursor-pointer" :class="activeTab === 'map' ? 'text-blue-600 font-extrabold bg-blue-50/40' : 'text-gray-500 hover:text-gray-800'">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2"><path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
+        <MapIcon class="w-5 h-5" :stroke-width="activeTab === 'map' ? 2.5 : 1.75" />
         <span class="text-[11px] tracking-tight">マップ</span>
       </button>
       <button :ref="(el) => setMobileTabBtnRef('search', el)" @click="activeTab = 'search'" class="flex-1 min-h-[54px] py-2 flex flex-col items-center justify-center gap-0.5 transition-colors relative cursor-pointer" :class="activeTab === 'search' ? 'text-blue-600 font-extrabold bg-blue-50/40' : 'text-gray-500 hover:text-gray-800'">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        <Search class="w-5 h-5" :stroke-width="activeTab === 'search' ? 2.5 : 1.75" />
         <span class="text-[11px] tracking-tight">探す</span>
       </button>
       <button :ref="(el) => setMobileTabBtnRef('list', el)" @click="activeTab = 'list'" class="flex-1 min-h-[54px] py-2 flex flex-col items-center justify-center gap-0.5 transition-colors relative cursor-pointer" :class="activeTab === 'list' ? 'text-pink-600 font-extrabold bg-pink-50/40' : 'text-gray-500 hover:text-gray-800'">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+        <ListChecks class="w-5 h-5" :stroke-width="activeTab === 'list' ? 2.5 : 1.75" />
         <span class="text-[11px] tracking-tight">リスト</span>
-        <span v-if="savedCount > 0" class="absolute top-1.5 right-3 bg-pink-600 text-white text-[10px] min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full font-extrabold shadow-xs">
+        <span v-if="savedCount > 0" class="absolute top-1.5 right-3 bg-pink-600 text-white text-[10px] min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full font-extrabold shadow-sm tabular-nums">
           <span v-if="hideBought">{{ Math.max(0, activeTargetCount - boughtCount) }}</span>
           <span v-else>{{ savedCount }}</span>
         </span>
       </button>
       <button :ref="(el) => setMobileTabBtnRef('memo', el)" @click="activeTab = 'memo'" class="flex-1 min-h-[54px] py-2 flex flex-col items-center justify-center gap-0.5 transition-colors relative cursor-pointer" :class="activeTab === 'memo' ? 'text-emerald-600 font-extrabold bg-emerald-50/40' : 'text-gray-500 hover:text-gray-800'">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <CalendarClock class="w-5 h-5" :stroke-width="activeTab === 'memo' ? 2.5 : 1.75" />
         <span class="text-[11px] tracking-tight">準備・予定</span>
-        <span v-if="timelineEvents.length > 0" class="absolute top-1 right-2.5 px-1 min-w-[17px] h-4 bg-emerald-600 text-white rounded-full text-[9px] font-mono font-bold flex items-center justify-center shadow-xs">
+        <span v-if="timelineEvents.length > 0" class="absolute top-1 right-2.5 px-1 min-w-[17px] h-4 bg-emerald-600 text-white rounded-full text-[9px] font-mono font-bold flex items-center justify-center shadow-sm">
           {{ timelineEvents.length }}
         </span>
       </button>
       <button :ref="(el) => setMobileTabBtnRef('prep', el)" @click="activeTab = 'prep'" class="flex-1 min-h-[54px] py-2 flex flex-col items-center justify-center gap-0.5 transition-colors relative cursor-pointer" :class="activeTab === 'prep' ? 'text-teal-600 font-extrabold bg-teal-50/50' : 'text-gray-500 hover:text-gray-800'">
-        <span class="text-base leading-none">🛠️</span>
+        <Wrench class="w-5 h-5" :stroke-width="activeTab === 'prep' ? 2.5 : 1.75" />
         <span class="text-[11px] tracking-tight">サークル</span>
       </button>
       <button v-if="isCircleModeEnabled" :ref="(el) => setMobileTabBtnRef('register', el)" @click="activeTab = 'register'" class="flex-1 min-h-[54px] py-2 flex flex-col items-center justify-center gap-0.5 transition-colors relative cursor-pointer" :class="activeTab === 'register' ? 'text-amber-600 font-extrabold bg-amber-50/60' : 'text-gray-500 hover:text-gray-800'">
-        <span class="text-base leading-none">🏪</span>
+        <Store class="w-5 h-5" :stroke-width="activeTab === 'register' ? 2.5 : 1.75" />
         <span class="text-[11px] tracking-tight">レジ</span>
       </button>
       <span aria-hidden="true"
@@ -1877,6 +1895,27 @@ import { getCircleItemKey, getCircleItemDisplayName, resolveSavedItemKey, calcul
 import { matchesCircleQueryAndTags, aggregateCircleTagsFromItems } from './utils/itemTags';
 import { ENABLE_TEST_MODE, isTestModeActive, exitTestMode, getTestStorageKey, generateMockEventData } from './utils/testMode';
 import { accordionTransition } from './utils/motionHelpers';
+import {
+  Bell,
+  Store,
+  HelpCircle,
+  LogIn,
+  LogOut,
+  Share2,
+  Check,
+  Loader2,
+  Search,
+  ListChecks,
+  CalendarClock,
+  Wrench,
+  Map as MapIcon,
+  SlidersHorizontal,
+  X,
+  Camera,
+  Ban,
+  MapPin,
+  Sparkles,
+} from 'lucide-vue-next';
 
         const isTestMode = isTestModeActive();
         const ACTIVE_STORAGE_KEY = isTestMode ? getTestStorageKey('saved_list') : STORAGE_KEY;

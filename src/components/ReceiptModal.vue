@@ -1,11 +1,11 @@
 <template>
   <div v-if="isOpen" class="fixed inset-0 z-50 flex items-center justify-center p-3 md:p-6 bg-slate-950/80 backdrop-blur-sm animate-fade-in">
-    <div class="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-lg max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+    <div class="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-lg max-h-[92vh] flex flex-col shadow-md overflow-hidden">
       
       <!-- モーダルヘッダー -->
       <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between bg-slate-900/90 shrink-0">
         <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 to-rose-500 flex items-center justify-center text-white font-bold text-sm shadow-md">
+          <div class="w-8 h-8 rounded-xl bg-amber-500 flex items-center justify-center text-white font-bold text-sm shadow-md">
             🏆
           </div>
           <div>
@@ -16,7 +16,7 @@
 
         <button @click="$emit('close')" 
                 class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition cursor-pointer text-base">
-          ✕
+          <X class="w-4 h-4" :stroke-width="2.25" />
         </button>
       </div>
 
@@ -45,7 +45,7 @@
 
         <!-- レシートCanvasプレビュー (感熱紙風ドロップシャドウ) -->
         <div class="relative w-full max-w-[340px] flex justify-center py-2">
-          <canvas ref="receiptCanvasRef" class="rounded-lg shadow-2xl border border-slate-700 max-w-full h-auto object-contain"></canvas>
+          <canvas ref="receiptCanvasRef" class="rounded-lg shadow-md border border-slate-700 max-w-full h-auto object-contain"></canvas>
           <div v-if="isGenerating" class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center rounded-lg text-white text-xs font-bold gap-2">
             <svg class="animate-spin h-5 w-5 text-amber-400" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
             <span>レシート印字中...</span>
@@ -64,15 +64,15 @@
           <!-- 📥 画像保存ボタン -->
           <button @click="downloadImage" 
                   class="w-full py-2.5 px-3 bg-slate-800 hover:bg-slate-700 active:scale-98 text-white rounded-xl text-xs md:text-sm font-bold border border-slate-600 transition flex items-center justify-center gap-1.5 cursor-pointer shadow-sm">
-            <span>📥</span>
+            <Download class="w-4 h-4 shrink-0" :stroke-width="2.25" />
             <span>画像を保存</span>
           </button>
 
           <!-- 📲 ネイティブ画像シェア (Web Share API) -->
           <button v-if="canShareFiles" 
                   @click="shareNativeFile" 
-                  class="w-full py-2.5 px-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 active:scale-98 text-white rounded-xl text-xs md:text-sm font-extrabold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-sm">
-            <span>📲</span>
+                  class="w-full py-2.5 px-3 bg-blue-600 hover:bg-blue-500 active:scale-98 text-white rounded-xl text-xs md:text-sm font-extrabold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-sm">
+            <Share2 class="w-4 h-4 shrink-0" :stroke-width="2.25" />
             <span>画像付きシェア</span>
           </button>
 
@@ -80,7 +80,9 @@
           <button v-else 
                   @click="copyShareText" 
                   class="w-full py-2.5 px-3 bg-slate-800 hover:bg-slate-700 active:scale-98 text-white rounded-xl text-xs md:text-sm font-bold border border-slate-600 transition flex items-center justify-center gap-1.5 cursor-pointer shadow-sm">
-            <span>{{ isCopied ? '✓ コピー完了！' : '📋 テキストをコピー' }}</span>
+            <Check v-if="isCopied" class="w-4 h-4 shrink-0 text-emerald-400" :stroke-width="2.5" />
+            <Copy v-else class="w-4 h-4 shrink-0" :stroke-width="2.25" />
+            <span>{{ isCopied ? 'コピー完了！' : 'テキストをコピー' }}</span>
           </button>
         </div>
 
@@ -101,6 +103,7 @@
 
 <script setup>
 import { ref, computed, watch, nextTick, onMounted } from 'vue';
+import { X, Download, Share2, Copy, Check } from 'lucide-vue-next';
 import { calculateReceiptSummary, generateReceiptShareText } from '../domain/receipt/receiptCalculator.js';
 import { drawReceiptToCanvas } from '../utils/receiptCanvasDrawer.js';
 import { EVENT_CONFIG } from '../eventConfig.js';

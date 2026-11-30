@@ -5,6 +5,12 @@
   --ease-out-standard: cubic-bezier(0, 0, 0.2, 1);
 }
 
+/* 等幅数字: 価格・合計・件数・時刻の桁揃え */
+.font-mono,
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
 /* ============================================================================
  * 共通ボタン押し込み (scale 0.96 / 150ms / ease-out, 無効状態では沈まない)
  * マップピンなど独自 transform を持つ要素は .no-press-motion で除外

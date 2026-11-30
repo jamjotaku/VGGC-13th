@@ -221,7 +221,7 @@
 
             <!-- Googleマップ外部リンクボタン -->
             <a href="https://www.google.com/maps/search/東京流通センター+コンビニ+ATM/" target="_blank"
-               class="w-full py-2 bg-slate-900 hover:bg-slate-800 active:scale-98 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-xs">
+               class="w-full py-2 bg-slate-900 hover:bg-slate-800 active:scale-98 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-sm">
               <span>📍 Googleマップで周辺ATM・コンビニを開く</span>
               <span>↗</span>
             </a>

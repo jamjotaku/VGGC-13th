@@ -127,18 +127,18 @@ const slotBadgeClass = (slot) => {
   return 'bg-blue-600 text-white animate-pulse';
 };
 
-// バナーの背景グラデーションスタイル
+// バナーの背景スタイル（状態別の単色）
 const barStyle = computed(() => {
   switch (props.countdown.status) {
     case 'running':
-      return 'bg-gradient-to-r from-pink-600 via-rose-500 to-amber-500 text-white shadow-pink-200';
+      return 'bg-rose-600 text-white shadow-sm';
     case 'today_before':
-      return 'bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white shadow-blue-200';
+      return 'bg-blue-600 text-white shadow-sm';
     case 'ended':
       return 'bg-gray-800 text-gray-200';
     default:
       // 事前カウントダウン（あと〇日）
-      return 'bg-gradient-to-r from-blue-50 via-indigo-50 to-pink-50 text-blue-950 border-b border-indigo-100';
+      return 'bg-blue-50 text-blue-950 border-b border-blue-100';
   }
 });
 

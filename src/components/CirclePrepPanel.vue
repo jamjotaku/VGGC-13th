@@ -2,11 +2,11 @@
   <div class="p-3 md:p-5 max-w-4xl mx-auto space-y-4 pb-28 md:pb-10">
 
     <!-- 準備ビュー ヘッダー -->
-    <div class="bg-gradient-to-br from-teal-600 via-emerald-600 to-cyan-700 text-white rounded-2xl p-4 md:p-5 shadow-md">
+    <div class="bg-teal-700 text-white rounded-2xl p-4 md:p-5 shadow-md">
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div>
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-xl">🛠️</span>
+            <Wrench class="w-5 h-5 text-teal-100 shrink-0" :stroke-width="2.25" />
             <h2 class="text-base md:text-lg font-black tracking-tight">サークル参加 準備ビュー</h2>
             <span v-if="isTestMode" class="px-2 py-0.5 rounded-full bg-indigo-500/90 border border-white/30 text-[10px] font-black">
               🧪 TEST MOCK DATA
@@ -25,7 +25,7 @@
     </div>
 
     <!-- P3 当日自己点検カード（ログイン・紐づけ・オフラインキャッシュ確認） -->
-    <section class="bg-white rounded-2xl border border-emerald-200 shadow-xs p-3.5 md:p-4 space-y-2.5">
+    <section class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-3.5 md:p-4 space-y-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-1.5">
           <span class="text-base">🩺</span>
@@ -33,8 +33,9 @@
         </div>
         <button @click="$emit('open-circle-auth')"
                 type="button"
-                class="px-3 py-1 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-extrabold shadow-2xs cursor-pointer transition">
-          🏪 サークル紐づけ / 招待コード
+                class="px-3 py-1 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-extrabold shadow-sm cursor-pointer transition inline-flex items-center gap-1">
+          <Store class="w-3.5 h-3.5 shrink-0" :stroke-width="2.5" />
+          <span>サークル紐づけ / 招待コード</span>
         </button>
       </div>
 
@@ -73,11 +74,11 @@
     </section>
 
     <!-- サブセクション1: 入稿目安カレンダー -->
-    <section class="bg-white rounded-2xl border border-gray-200 shadow-xs overflow-hidden">
+    <section class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
       <div class="p-3.5 md:p-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-2 bg-gray-50/70">
         <div>
           <h3 class="font-extrabold text-sm md:text-base text-gray-900 flex items-center gap-1.5">
-            <span>📅</span>
+            <Calendar class="w-4 h-4 text-teal-700 shrink-0" :stroke-width="2.5" />
             <span>印刷所 入稿締切カレンダー</span>
           </h3>
           <p class="text-[11px] text-gray-500 mt-0.5">
@@ -97,7 +98,7 @@
 
       <!-- 空状態（正式締切表 公開待ち） -->
       <div v-if="printers.length === 0" class="p-6 md:p-8 text-center space-y-4">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-teal-50 border border-teal-200 text-teal-600 flex items-center justify-center text-2xl shadow-2xs">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-teal-50 border border-teal-200 text-teal-600 flex items-center justify-center text-2xl shadow-sm">
           🗓️
         </div>
         <div class="space-y-1.5 max-w-md mx-auto">
@@ -112,7 +113,7 @@
 
         <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
           <span class="px-3 py-1.5 rounded-xl bg-gray-100 text-gray-600 text-[11px] font-bold">
-            📌 スキーマ待機中（schema v{{ deadlineData.schemaVersion }}）
+            準備中（開催スケジュール確定後に表示）
           </span>
         </div>
       </div>
@@ -154,7 +155,7 @@
         <!-- 印刷所カード一覧 -->
         <div class="space-y-2.5">
           <div v-for="p in filteredAndSortedPrinters" :key="p.id"
-               class="rounded-xl border border-gray-200 bg-white hover:border-teal-300 p-3.5 shadow-2xs transition space-y-2.5">
+               class="rounded-xl border border-gray-200 bg-white hover:border-teal-300 p-3.5 shadow-sm transition space-y-2.5">
             <div class="flex flex-wrap items-start justify-between gap-2">
               <div class="space-y-1">
                 <div class="flex items-center gap-1.5 flex-wrap">
@@ -252,7 +253,7 @@
     <template v-else>
 
       <!-- ① 準備チェックリスト（撤収・宅配搬出メモ内包） -->
-      <section class="bg-white rounded-2xl border border-indigo-200 shadow-xs overflow-hidden">
+      <section class="bg-white rounded-2xl border border-indigo-200 shadow-sm overflow-hidden">
         <div class="p-3.5 md:p-4 border-b border-indigo-100 bg-indigo-50/60 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="font-extrabold text-sm md:text-base text-indigo-950 flex items-center gap-1.5">
@@ -311,7 +312,7 @@
       </section>
 
       <!-- ② 釣り銭準備プランナー -->
-      <section class="bg-white rounded-2xl border border-amber-200 shadow-xs overflow-hidden">
+      <section class="bg-white rounded-2xl border border-amber-200 shadow-sm overflow-hidden">
         <div class="p-3.5 md:p-4 border-b border-amber-100 bg-amber-50/70 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="font-extrabold text-sm md:text-base text-amber-950 flex items-center gap-1.5">
@@ -378,7 +379,7 @@
       </section>
 
       <!-- ③ ワンタップ告知ポスト＋直リンク（?circle=...） & ⑤ 見え方プレビュー（サークルデータ公開後またはテストモード時に有効） -->
-      <section v-if="selectableCircles.length > 0" class="bg-white rounded-2xl border border-sky-200 shadow-xs overflow-hidden">
+      <section v-if="selectableCircles.length > 0" class="bg-white rounded-2xl border border-sky-200 shadow-sm overflow-hidden">
         <div class="p-3.5 md:p-4 border-b border-sky-100 bg-sky-50/70 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="font-extrabold text-sm md:text-base text-sky-950 flex items-center gap-1.5">
@@ -474,6 +475,7 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue';
+import { Wrench, Store, Calendar } from 'lucide-vue-next';
 import { EVENT_CONFIG } from '../eventConfig';
 import { getEventCountdown } from '../utils/countdown';
 import { ENABLE_TEST_MODE, getTestStorageKey } from '../utils/testMode';

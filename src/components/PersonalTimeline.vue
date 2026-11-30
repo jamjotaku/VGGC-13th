@@ -4,7 +4,7 @@
     <!-- ヘッダーエリア -->
     <div class="flex items-center justify-between border-b border-emerald-100 pb-3 flex-wrap gap-2">
       <div class="flex items-center gap-2">
-        <div class="w-8 h-8 bg-emerald-100 text-emerald-800 rounded-xl flex items-center justify-center font-bold text-sm shadow-xs">
+        <div class="w-8 h-8 bg-emerald-100 text-emerald-800 rounded-xl flex items-center justify-center font-bold text-sm shadow-sm">
           ⏰
         </div>
         <div>
@@ -50,7 +50,7 @@
 
     <!-- 📅 事前計画モードバナー (イベント前はクリーンな計画表、11/14当日に自動でNOW連動) -->
     <div v-if="!isEventDay" 
-         class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center justify-between gap-2 shadow-2xs">
+         class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center justify-between gap-2 shadow-sm">
       <div class="flex items-center gap-1.5 min-w-0">
         <span class="text-sm shrink-0">📅</span>
         <span class="text-xs font-bold text-slate-700 truncate">
@@ -64,7 +64,7 @@
 
     <!-- 直近の予定 (NEXT) アラートバナー (11/14当日かつ未完了で次の予定がある場合のみ) -->
     <div v-else-if="nextUpcomingEvent" 
-         class="bg-gradient-to-r from-emerald-500/10 to-teal-500/10 border border-emerald-300 rounded-xl p-2.5 flex items-center justify-between gap-2 shadow-xs">
+         class="bg-emerald-50 border border-emerald-300 rounded-xl p-2.5 flex items-center justify-between gap-2 shadow-sm">
       <div class="flex items-center gap-2 min-w-0">
         <span class="flex h-2.5 w-2.5 relative shrink-0">
           <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -77,7 +77,7 @@
           {{ nextUpcomingEvent.title }}
         </span>
       </div>
-      <span v-if="minutesUntilNext !== null" class="text-[11px] font-mono font-extrabold text-emerald-700 bg-white/90 border border-emerald-200 px-2 py-0.5 rounded-lg shrink-0 shadow-xs">
+      <span v-if="minutesUntilNext !== null" class="text-[11px] font-mono font-extrabold text-emerald-700 bg-white/90 border border-emerald-200 px-2 py-0.5 rounded-lg shrink-0 shadow-sm">
         {{ minutesUntilNext > 0 ? `あと ${minutesUntilNext}分` : 'まもなく開始！' }}
       </span>
     </div>
@@ -87,7 +87,7 @@
       
       <!-- 予定が1件もない場合 -->
       <div v-if="sortedEvents.length === 0" class="text-center py-8 px-4 text-gray-400 space-y-3">
-        <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto text-2xl shadow-xs">
+        <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto text-2xl shadow-sm">
           📅
         </div>
         <div class="space-y-1">
@@ -116,9 +116,9 @@
           <!-- 🔴 現在時刻インジケーター (NOWライン) -->
           <div v-if="item.isNowMarker" 
                class="flex items-center gap-2 py-1 select-none animate-pulse">
-            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.8)] shrink-0"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500  shrink-0"></span>
             <div class="h-0.5 flex-1 bg-gradient-to-r from-rose-500 via-rose-400 to-transparent"></div>
-            <span class="text-[11px] font-mono font-extrabold text-rose-600 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md shadow-xs">
+            <span class="text-[11px] font-mono font-extrabold text-rose-600 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md shadow-sm">
               NOW {{ currentTimeStr }}
             </span>
           </div>
@@ -128,7 +128,7 @@
                class="rounded-xl border transition-all duration-200 relative group overflow-hidden"
                :class="[
                  item.event.done ? 'bg-gray-50/80 border-gray-200 opacity-60' : 'bg-white border-gray-200/90 hover:border-emerald-300 hover:shadow-sm',
-                 isEventOngoing(item.event) ? 'ring-2 ring-emerald-500/80 border-emerald-400 bg-emerald-50/20 shadow-xs' : ''
+                 isEventOngoing(item.event) ? 'ring-2 ring-emerald-500/80 border-emerald-400 bg-emerald-50/20 shadow-sm' : ''
                ]">
             
             <div class="p-3 flex items-start gap-2.5">
@@ -161,7 +161,7 @@
 
                   <!-- 開催中(NOW)バッジ -->
                   <span v-if="isEventOngoing(item.event)"
-                        class="text-[10px] font-extrabold bg-emerald-600 text-white px-2 py-0.5 rounded-full animate-pulse shadow-xs">
+                        class="text-[10px] font-extrabold bg-emerald-600 text-white px-2 py-0.5 rounded-full animate-pulse shadow-sm">
                     🟢 開催中
                   </span>
 
@@ -185,7 +185,7 @@
                   <div v-if="item.event.circleId || item.event.space" class="inline-flex items-center gap-1">
                     <button v-if="getMatchedCircle(item.event)"
                             @click="$emit('openCircle', getMatchedCircle(item.event))"
-                            class="inline-flex items-center gap-1 bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200 px-2 py-0.5 rounded-lg text-[11px] font-bold transition shadow-2xs cursor-pointer"
+                            class="inline-flex items-center gap-1 bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200 px-2 py-0.5 rounded-lg text-[11px] font-bold transition shadow-sm cursor-pointer"
                             title="サークル詳細・お品書きを開く">
                       <span>📍 {{ getMatchedCircle(item.event).space_sym }}-{{ getMatchedCircle(item.event).space_num }}</span>
                       <span class="truncate max-w-[120px]">{{ getMatchedCircle(item.event).circle_name }}</span>
@@ -252,7 +252,7 @@
     <!-- トースト通知 -->
     <transition name="toast">
       <div v-if="showToast" 
-           class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-gray-900/95 backdrop-blur-md text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg z-50 flex items-center gap-2">
+           class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-gray-900/95 backdrop-blur-md text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-md z-50 flex items-center gap-2">
         <span>✓</span>
         <span>{{ toastMessage }}</span>
       </div>
@@ -266,7 +266,7 @@
         <div v-if="showModal"
              class="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 md:p-6"
              @click.self="closeModal">
-          <div class="bg-white rounded-2xl md:rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95 duration-150">
+          <div class="bg-white rounded-2xl md:rounded-3xl shadow-md w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95 duration-150">
             
             <!-- モーダルヘッダー -->
             <div class="p-4 border-b flex items-center justify-between bg-gray-50/70">
@@ -320,7 +320,7 @@
                           type="button"
                           @click="form.category = key"
                           class="py-1.5 px-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1 transition cursor-pointer"
-                          :class="form.category === key ? `${cat.bg} ring-2 ring-emerald-400 font-extrabold shadow-2xs` : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'">
+                          :class="form.category === key ? `${cat.bg} ring-2 ring-emerald-400 font-extrabold shadow-sm` : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'">
                     <span>{{ cat.icon }}</span>
                     <span>{{ cat.label }}</span>
                   </button>
@@ -346,7 +346,7 @@
                 
                 <!-- サジェストドロップダウン -->
                 <div v-if="showCircleSuggest && filteredCircleSuggestions.length > 0"
-                     class="absolute left-0 right-0 top-full mt-1 bg-white border border-gray-200 rounded-xl shadow-xl max-h-48 overflow-y-auto z-20 divide-y divide-gray-100">
+                     class="absolute left-0 right-0 top-full mt-1 bg-white border border-gray-200 rounded-xl shadow-md max-h-48 overflow-y-auto z-20 divide-y divide-gray-100">
                   <div v-for="c in filteredCircleSuggestions" :key="c.circle_id"
                        @click="selectCircle(c)"
                        class="p-2.5 hover:bg-emerald-50 cursor-pointer flex items-center justify-between transition text-xs">

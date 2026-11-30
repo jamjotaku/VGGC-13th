@@ -6,19 +6,19 @@
            @click.self="close">
         
         <!-- モーダル本体 (スマホでは下部ドロワー、PCではセンターモーダル) -->
-        <div class="bottom-sheet-panel bg-white w-full sm:max-w-xl max-h-[88vh] sm:max-h-[82vh] rounded-t-3xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-slate-200" style="--modal-origin: top right;">
+        <div class="bottom-sheet-panel bg-white w-full sm:max-w-xl max-h-[88vh] sm:max-h-[82vh] rounded-t-3xl sm:rounded-2xl shadow-md flex flex-col overflow-hidden border border-slate-200" style="--modal-origin: top right;">
             
             <!-- 上部ヘッダー -->
             <div class="px-4 py-3.5 sm:px-5 sm:py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/80">
               <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-base shadow-xs">
-                  🔔
+                <div class="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-base shadow-sm">
+                  <Bell class="w-4 h-4" :stroke-width="2.25" />
                 </div>
                 <div>
                   <div class="flex items-center gap-2">
                     <h2 class="font-extrabold text-slate-900 text-base sm:text-lg">お知らせ・通知</h2>
                     <span v-if="unreadCount > 0" 
-                          class="bg-rose-500 text-white text-[11px] font-black px-2 py-0.5 rounded-full shadow-xs animate-pulse">
+                          class="bg-rose-500 text-white text-[11px] font-black px-2 py-0.5 rounded-full shadow-sm animate-pulse">
                       {{ unreadCount }}件 未読
                     </span>
                   </div>
@@ -50,7 +50,7 @@
                 </span>
               </div>
               <button @click="requestNotificationPermission" 
-                      class="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white font-extrabold rounded-lg text-[11px] transition shrink-0 cursor-pointer shadow-xs">
+                      class="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white font-extrabold rounded-lg text-[11px] transition shrink-0 cursor-pointer shadow-sm">
                 通知を許可
               </button>
             </div>
@@ -59,19 +59,19 @@
             <div class="px-4 py-2 border-b border-slate-100 flex items-center gap-2 overflow-x-auto text-xs font-bold shrink-0 bg-white">
               <button @click="activeFilter = 'all'"
                       class="px-3 py-1.5 rounded-xl transition cursor-pointer shrink-0 flex items-center gap-1.5"
-                      :class="activeFilter === 'all' ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'">
+                      :class="activeFilter === 'all' ? 'bg-slate-900 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'">
                 <span>すべて</span>
                 <span class="text-[10px] opacity-75 font-mono">({{ filteredNotifications.length }})</span>
               </button>
               <button @click="activeFilter = 'timeline'"
                       class="px-3 py-1.5 rounded-xl transition cursor-pointer shrink-0 flex items-center gap-1.5"
-                      :class="activeFilter === 'timeline' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'">
+                      :class="activeFilter === 'timeline' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'">
                 <span>⏰ タイムライン</span>
                 <span class="text-[10px] opacity-75 font-mono">({{ timelineNotificationsCount }})</span>
               </button>
               <button @click="activeFilter = 'announcement'"
                       class="px-3 py-1.5 rounded-xl transition cursor-pointer shrink-0 flex items-center gap-1.5"
-                      :class="activeFilter === 'announcement' ? 'bg-blue-600 text-white shadow-xs' : 'bg-blue-50 text-blue-800 hover:bg-blue-100'">
+                      :class="activeFilter === 'announcement' ? 'bg-blue-600 text-white shadow-sm' : 'bg-blue-50 text-blue-800 hover:bg-blue-100'">
                 <span>📢 運営アナウンス</span>
                 <span class="text-[10px] opacity-75 font-mono">({{ announcementNotificationsCount }})</span>
               </button>
@@ -83,7 +83,7 @@
               <!-- 通知が1件もない場合 -->
               <div v-if="filteredNotifications.length === 0" 
                    class="text-center py-12 px-4 space-y-3 text-slate-400">
-                <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center text-3xl shadow-inner">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center text-3xl ">
                   📭
                 </div>
                 <div>
@@ -101,13 +101,13 @@
                    :class="[
                      isRead(item.id) 
                        ? 'bg-white border-slate-200/80 hover:border-slate-300' 
-                       : 'bg-blue-50/40 border-blue-200 shadow-xs hover:border-blue-300',
+                       : 'bg-blue-50/40 border-blue-200 shadow-sm hover:border-blue-300',
                      item.is_pinned ? 'ring-1 ring-amber-400/50 bg-amber-50/20' : ''
                    ]">
                 
                 <!-- 未読インジケーター（青ドット） -->
                 <div v-if="!isRead(item.id)" 
-                     class="absolute top-3.5 right-3.5 w-2.5 h-2.5 rounded-full bg-blue-600 shadow-xs"></div>
+                     class="absolute top-3.5 right-3.5 w-2.5 h-2.5 rounded-full bg-blue-600 shadow-sm"></div>
 
                 <!-- カードヘッダー (バッジ・時間) -->
                 <div class="flex items-center gap-2 pr-4 flex-wrap">
@@ -182,6 +182,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue';
+import { Bell } from 'lucide-vue-next';
 import { EVENT_CONFIG } from '../eventConfig';
 
 const props = defineProps({

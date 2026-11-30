@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-gradient-to-br from-indigo-50 via-white to-sky-50 border-2 border-indigo-200 rounded-2xl p-3 shadow-xs space-y-2.5">
+  <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-3 shadow-sm space-y-2.5">
     <!-- ヘッダー（折りたたみ可能） -->
     <div class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
@@ -65,7 +65,7 @@
         <div class="flex items-center gap-1.5 flex-wrap">
           <div v-for="slot in listSlots" :key="slot.id"
                class="inline-flex items-center rounded-lg border text-[11px] overflow-hidden"
-               :class="slot.id === activeSlotId ? 'bg-indigo-600 text-white border-indigo-600 font-extrabold shadow-2xs' : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'">
+               :class="slot.id === activeSlotId ? 'bg-indigo-600 text-white border-indigo-600 font-extrabold shadow-sm' : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'">
             <button type="button"
                     @click="switchSlot(slot.id)"
                     class="px-2.5 py-1 cursor-pointer flex items-center gap-1">

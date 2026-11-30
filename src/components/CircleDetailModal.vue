@@ -1,7 +1,7 @@
 <template>
   <transition name="modal">
     <div v-if="circle" class="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-2 md:p-6" @click.self="$emit('close')">
-      <div class="modal-panel bg-white rounded-2xl md:rounded-3xl shadow-2xl w-full max-w-2xl md:max-w-4xl lg:max-w-5xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="modal-panel bg-white rounded-2xl md:rounded-3xl shadow-md w-full max-w-2xl md:max-w-4xl lg:max-w-5xl overflow-hidden flex flex-col max-h-[92vh]">
         
         <!-- テストモード限定：一般側見え方プレビュー 切替バー（モーダル内部最上部に配置） -->
         <div v-if="isPreviewMode"
@@ -11,13 +11,13 @@
             <button type="button"
                     @click="$emit('setPreviewOffline', false)"
                     class="px-2.5 py-1 rounded-full font-extrabold cursor-pointer transition"
-                    :class="isOnline ? 'bg-sky-500 text-white shadow-xs' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'">
+                    :class="isOnline ? 'bg-sky-500 text-white shadow-sm' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'">
               🌐 オンライン
             </button>
             <button type="button"
                     @click="$emit('setPreviewOffline', true)"
                     class="px-2.5 py-1 rounded-full font-extrabold cursor-pointer transition"
-                    :class="!isOnline ? 'bg-amber-500 text-slate-950 shadow-xs' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'">
+                    :class="!isOnline ? 'bg-amber-500 text-slate-950 shadow-sm' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'">
               📡 圏外
             </button>
           </div>
@@ -40,7 +40,7 @@
               <button v-if="!isReadOnly && (!isPreviewMode || isOnline)"
                       @click="$emit('addTimeline', circle); $emit('close')"
                       title="当日の個人タイムスケジュール（ポスターじゃんけん・サイン会等）に登録"
-                      class="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-bold rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition shadow-2xs active:scale-95 cursor-pointer">
+                      class="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-bold rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition shadow-sm active:scale-95 cursor-pointer">
                 <span>⏰ 予定に追加</span>
               </button>
               <span v-if="isAbsent" class="text-[11px] bg-red-600 text-white border border-red-700 px-2.5 py-0.5 rounded-full font-bold shadow-sm">
@@ -115,7 +115,7 @@
                 <button v-for="(item, idx) in oshinagakiList" :key="item.url + '_' + idx"
                         type="button"
                         @click="activeOshinagakiIndex = idx"
-                        class="px-3 py-1 rounded-full text-xs font-bold transition flex items-center gap-1.5 shrink-0 cursor-pointer shadow-xs border"
+                        class="px-3 py-1 rounded-full text-xs font-bold transition flex items-center gap-1.5 shrink-0 cursor-pointer shadow-sm border"
                         :class="activeOshinagakiIndex === idx 
                           ? 'bg-amber-500 text-white border-amber-600 shadow-sm' 
                           : 'bg-white text-gray-700 border-gray-200 hover:bg-amber-50 hover:text-amber-800'">
@@ -125,14 +125,14 @@
               </div>
 
               <!-- お品書き埋め込みコンテナ -->
-              <div class="bg-white border border-gray-200 rounded-2xl p-3 md:p-4 flex items-center justify-center text-gray-400 flex-col shadow-inner w-full relative"
+              <div class="bg-white border border-gray-200 rounded-2xl p-3 md:p-4 flex items-center justify-center text-gray-400 flex-col  w-full relative"
                    :class="oshinagakiList.length > 0 ? 'min-h-[300px]' : 'min-h-[140px] md:min-h-[260px]'">
                 <!-- ★ パターン1: Pixiv お品書き埋め込み (オフライン時もSWキャッシュにあれば完全表示) -->
                 <template v-if="currentOshinagaki?.type === 'pixiv'">
                   <!-- Pixiv公式プレビュー画像 (タップで全画面ピンチズーム拡大、エラー時はオフライン案内または公式oEmbed iframeへ自動フォールバック) -->
                   <div v-if="!pixivImgError" class="w-full flex flex-col items-center">
                     <div @click="showImageViewer = true"
-                         class="w-full flex flex-col items-center group relative overflow-hidden rounded-xl border border-gray-200 bg-gray-50 shadow-xs cursor-zoom-in">
+                         class="w-full flex flex-col items-center group relative overflow-hidden rounded-xl border border-gray-200 bg-gray-50 shadow-sm cursor-zoom-in">
                       <img :src="`https://embed.pixiv.net/decorate.php?illust_id=${currentOshinagaki.id}`"
                            alt="Pixiv お品書き画像"
                            referrerpolicy="no-referrer"
@@ -142,7 +142,7 @@
                            class="w-full h-auto max-h-[65vh] object-contain transition-transform duration-200 group-hover:scale-[1.01]" />
                       
                       <!-- 拡大ヒントバッジ (ホバーやスマホでも分かりやすく) -->
-                      <div class="absolute top-2.5 right-2.5 bg-black/70 backdrop-blur-xs text-white text-[11px] font-bold px-2.5 py-1 rounded-lg flex items-center gap-1 shadow pointer-events-none group-hover:bg-blue-600 transition">
+                      <div class="absolute top-2.5 right-2.5 bg-black/70 backdrop-blur-xs text-white text-[11px] font-bold px-2.5 py-1 rounded-lg flex items-center gap-1 shadow-sm pointer-events-none group-hover:bg-blue-600 transition">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/></svg>
                         <span>タップで全画面拡大</span>
                       </div>
@@ -152,14 +152,14 @@
                     <div class="w-full grid grid-cols-2 gap-2 mt-2">
                       <button @click="showImageViewer = true"
                               type="button"
-                              class="py-2 px-3 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer">
+                              class="py-2 px-3 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/></svg>
                         <span>🔍 全画面ピンチズーム</span>
                       </button>
                       <a :href="currentOshinagaki.url"
                          target="_blank"
                          rel="noopener noreferrer"
-                         class="py-2 px-3 bg-white hover:bg-gray-50 border border-gray-300 text-gray-700 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition">
+                         class="py-2 px-3 bg-white hover:bg-gray-50 border border-gray-300 text-gray-700 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
                         <span>Pixivで直接開く</span>
                         <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                       </a>
@@ -175,13 +175,13 @@
                       <div>
                         <h4 class="font-bold text-gray-800 text-sm mb-1">現在オフライン（圏外）です</h4>
                         <p class="text-xs text-gray-500 leading-relaxed">
-                          未キャッシュのお品書き画像は電波回復後に取得できます。<br>
+                          まだ保存されていないお品書き画像は電波回復後に取得できます。<br>
                           <strong class="text-amber-800" v-if="extra?.items?.length">登録済みの頒布物メニューはオフラインでもご利用いただけます！</strong>
                         </p>
                       </div>
                       <button v-if="extra?.items?.length && mobileModalTab !== 'items'" 
                               @click="mobileModalTab = 'items'" 
-                              class="md:hidden text-xs bg-amber-500 text-white font-bold px-3 py-2 rounded-xl shadow hover:bg-amber-600 transition">
+                              class="md:hidden text-xs bg-amber-500 text-white font-bold px-3 py-2 rounded-xl shadow-sm hover:bg-amber-600 transition">
                         📋 頒布物メニューを開く
                       </button>
                     </div>
@@ -194,7 +194,7 @@
                                 allowfullscreen></iframe>
                       </div>
                       <a :href="currentOshinagaki.url" target="_blank" rel="noopener noreferrer"
-                         class="w-full py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition">
+                         class="w-full py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
                         <span>🎨 Pixivでお品書き全画面・複数枚を見る</span>
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                       </a>
@@ -208,7 +208,7 @@
                   <p class="text-xs text-gray-600 font-bold">外部サイトのお品書きリンク</p>
                   <p v-if="!isOnline" class="text-[11px] text-amber-700 font-medium">※ 現在圏外のため、電波回復後にタップして閲覧できます</p>
                   <a :href="currentOshinagaki.url" target="_blank"
-                     class="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-bold shadow hover:bg-blue-700 transition">
+                     class="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-bold shadow-sm hover:bg-blue-700 transition">
                     <span>外部リンクを開く</span>
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                   </a>
@@ -230,7 +230,7 @@
                     </div>
                     <button v-if="extra?.items?.length && mobileModalTab !== 'items'" 
                             @click="mobileModalTab = 'items'" 
-                            class="md:hidden text-xs bg-amber-500 text-white font-bold px-3 py-2 rounded-xl shadow hover:bg-amber-600 transition">
+                            class="md:hidden text-xs bg-amber-500 text-white font-bold px-3 py-2 rounded-xl shadow-sm hover:bg-amber-600 transition">
                       📋 頒布物メニューを開く
                     </button>
                   </div>
@@ -347,7 +347,7 @@
                                 isItemSoldout(item) && !isItemSelected(item, idx)
                                   ? 'border-gray-200 bg-gray-200 text-gray-400 cursor-not-allowed'
                                   : isItemSelected(item, idx)
-                                    ? 'bg-amber-500 border-amber-500 text-white shadow-2xs cursor-pointer'
+                                    ? 'bg-amber-500 border-amber-500 text-white shadow-sm cursor-pointer'
                                     : 'border-gray-300 bg-white group-hover:border-amber-400 cursor-pointer'
                               ]"
                               :title="isItemSoldout(item) && !isItemSelected(item, idx) ? '完売' : (isItemSelected(item, idx) ? '選択を解除' : '1個追加')">
@@ -388,7 +388,7 @@
                     <div class="flex items-center gap-2.5 shrink-0">
                       <!-- 数量ステッパー (選択中かつ編集可能時のみ表示) -->
                       <div v-if="!isReadOnly && isItemSelected(item, idx)" 
-                           class="flex items-center gap-1 bg-white border border-amber-300 rounded-lg p-0.5 shadow-2xs" 
+                           class="flex items-center gap-1 bg-white border border-amber-300 rounded-lg p-0.5 shadow-sm" 
                            @click.stop>
                         <button type="button"
                                 @click.stop="$emit('changeItemQuantity', circle.circle_id, item, -1, idx)"
@@ -465,10 +465,10 @@
         </div>
         
         <!-- アクションエリア（最下部固定：リスト操作） -->
-        <div class="p-3 md:p-4 border-t bg-white shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] relative z-10">
+        <div class="p-3 md:p-4 border-t bg-white shadow-md relative z-10">
           <!-- リストに追加されていない場合 -->
           <button v-if="!savedList[circle.circle_id] && !isReadOnly" @click="$emit('toggleSave', circle.circle_id)" 
-                  class="w-full bg-pink-500 text-white font-bold py-3 md:py-3.5 rounded-xl hover:bg-pink-600 active:scale-95 transition shadow flex items-center justify-center gap-2 text-base md:text-lg">
+                  class="w-full bg-pink-500 text-white font-bold py-3 md:py-3.5 rounded-xl hover:bg-pink-600 active:scale-95 transition shadow-sm flex items-center justify-center gap-2 text-base md:text-lg">
             <svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
             <span>買い物リストに追加</span>
             <span v-if="selectedItemsTotal > 0" class="ml-1 bg-white/20 px-2 py-0.5 rounded-full text-xs md:text-sm font-mono">

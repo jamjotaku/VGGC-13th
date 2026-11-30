@@ -26,6 +26,7 @@
   "description": "",
   "dependencies": {
     "@supabase/supabase-js": "^2.117.2",
+    "lucide-vue-next": "^1.0.0",
     "vue": "^3.5.43"
   },
   "devDependencies": {

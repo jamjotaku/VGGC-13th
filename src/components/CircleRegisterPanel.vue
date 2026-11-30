@@ -14,7 +14,7 @@
           <span>←</span>
           <span class="hidden sm:inline">通常画面</span>
         </button>
-        <span class="bg-amber-500 text-slate-950 font-black text-xs md:text-sm px-2.5 py-1 rounded-lg shadow-xs shrink-0 flex items-center gap-1">
+        <span class="bg-amber-500 text-slate-950 font-black text-xs md:text-sm px-2.5 py-1 rounded-lg shadow-sm shrink-0 flex items-center gap-1">
           <span>🏪</span>
           <span>{{ circleSpaceLabel }}</span>
         </span>
@@ -53,7 +53,7 @@
           <button
             @click="subTab = 'pos'"
             class="px-3 md:px-4 py-1.5 rounded-lg text-xs md:text-sm font-extrabold transition flex items-center gap-1.5 cursor-pointer"
-            :class="subTab === 'pos' ? 'bg-amber-500 text-slate-950 shadow-xs' : 'text-slate-300 hover:text-white'"
+            :class="subTab === 'pos' ? 'bg-amber-500 text-slate-950 shadow-sm' : 'text-slate-300 hover:text-white'"
           >
             <span>🛒</span>
             <span>レジ会計</span>
@@ -61,7 +61,7 @@
           <button
             @click="subTab = 'inventory'"
             class="px-3 md:px-4 py-1.5 rounded-lg text-xs md:text-sm font-extrabold transition flex items-center gap-1.5 cursor-pointer relative"
-            :class="subTab === 'inventory' ? 'bg-amber-500 text-slate-950 shadow-xs' : 'text-slate-300 hover:text-white'"
+            :class="subTab === 'inventory' ? 'bg-amber-500 text-slate-950 shadow-sm' : 'text-slate-300 hover:text-white'"
           >
             <span>📦</span>
             <span>在庫・担当設定</span>
@@ -72,7 +72,7 @@
           <button
             @click="subTab = 'history'"
             class="px-3 md:px-4 py-1.5 rounded-lg text-xs md:text-sm font-extrabold transition flex items-center gap-1.5 cursor-pointer"
-            :class="subTab === 'history' ? 'bg-amber-500 text-slate-950 shadow-xs' : 'text-slate-300 hover:text-white'"
+            :class="subTab === 'history' ? 'bg-amber-500 text-slate-950 shadow-sm' : 'text-slate-300 hover:text-white'"
           >
             <span>📊</span>
             <span>売上・担当別集計</span>
@@ -197,7 +197,7 @@
               v-for="product in filteredPosProducts"
               :key="product.id"
               @click="handleProductCardTap(product)"
-              class="relative rounded-2xl border-2 p-3.5 md:p-4 flex flex-col justify-between min-h-[154px] md:min-h-[168px] transition-all shadow-xs"
+              class="relative rounded-2xl border-2 p-3.5 md:p-4 flex flex-col justify-between min-h-[154px] md:min-h-[168px] transition-all shadow-sm"
               :class="getProductCardClass(product)"
             >
               <!-- 上段: 担当チップ & ステータスバッジ & 完売切替ボタン -->
@@ -218,13 +218,13 @@
                   <!-- 在庫状態バッジ -->
                   <span
                     v-if="product.isSoldOut"
-                    class="text-xs font-black bg-rose-600 text-white px-2.5 py-0.5 rounded-md shadow-2xs"
+                    class="text-xs font-black bg-rose-600 text-white px-2.5 py-0.5 rounded-md shadow-sm"
                   >
                     💔 完売
                   </span>
                   <span
                     v-else-if="product.isLowStock"
-                    class="text-xs font-extrabold bg-amber-500 text-slate-950 px-2 py-0.5 rounded-md shadow-2xs animate-pulse"
+                    class="text-xs font-extrabold bg-amber-500 text-slate-950 px-2 py-0.5 rounded-md shadow-sm animate-pulse"
                   >
                     ⚠️ 残り {{ product.remainingStock }}
                   </span>
@@ -277,7 +277,7 @@
                 <div v-if="getCartQty(product.id) > 0" class="flex items-center gap-1.5" @click.stop>
                   <button
                     @click="changeCartQty(product.id, -1)"
-                    class="w-9 h-9 rounded-xl bg-slate-200 hover:bg-slate-300 active:scale-95 text-slate-900 font-black text-lg flex items-center justify-center shadow-xs cursor-pointer"
+                    class="w-9 h-9 rounded-xl bg-slate-200 hover:bg-slate-300 active:scale-95 text-slate-900 font-black text-lg flex items-center justify-center shadow-sm cursor-pointer"
                   >
                     －
                   </button>
@@ -287,7 +287,7 @@
                   <button
                     @click="handleProductCardTap(product)"
                     :disabled="!canAddMoreToCart(product)"
-                    class="w-9 h-9 rounded-xl font-black text-lg flex items-center justify-center shadow-xs cursor-pointer"
+                    class="w-9 h-9 rounded-xl font-black text-lg flex items-center justify-center shadow-sm cursor-pointer"
                     :class="canAddMoreToCart(product) ? 'bg-blue-100 hover:bg-blue-200 text-blue-800 active:scale-95' : 'bg-slate-100 text-slate-300 cursor-not-allowed'"
                   >
                     ＋
@@ -303,7 +303,7 @@
       </div>
 
       <!-- 右ペイン: お会計明細 ＆ お釣り電卓ドロワー (タブレット横で幅 約38%〜42% 固定) -->
-      <div class="w-full md:w-[380px] lg:w-[430px] xl:w-[460px] bg-white flex flex-col h-auto md:h-full shrink-0 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] md:shadow-none z-10">
+      <div class="w-full md:w-[380px] lg:w-[430px] xl:w-[460px] bg-white flex flex-col h-auto md:h-full shrink-0 shadow-md md:shadow-none z-10">
         <!-- カートヘッダー -->
         <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between shrink-0">
           <div class="font-extrabold text-sm md:text-base text-slate-800 flex items-center gap-2">
@@ -393,7 +393,7 @@
               type="button"
               @click="paymentMethod = 'cash'"
               class="py-1.5 rounded-lg text-xs font-extrabold transition flex items-center justify-center gap-1 cursor-pointer"
-              :class="paymentMethod === 'cash' ? 'bg-emerald-500 text-slate-950 shadow-xs' : 'text-slate-300 hover:text-white'"
+              :class="paymentMethod === 'cash' ? 'bg-emerald-500 text-slate-950 shadow-sm' : 'text-slate-300 hover:text-white'"
             >
               <span>💵</span>
               <span>現金</span>
@@ -402,7 +402,7 @@
               type="button"
               @click="paymentMethod = 'cashless'"
               class="py-1.5 rounded-lg text-xs font-extrabold transition flex items-center justify-center gap-1 cursor-pointer"
-              :class="paymentMethod === 'cashless' ? 'bg-sky-500 text-slate-950 shadow-xs' : 'text-slate-300 hover:text-white'"
+              :class="paymentMethod === 'cashless' ? 'bg-sky-500 text-slate-950 shadow-sm' : 'text-slate-300 hover:text-white'"
             >
               <span>📱</span>
               <span>キャッシュレス</span>
@@ -497,7 +497,7 @@
           <button
             @click="completeCheckout"
             :disabled="!canCompleteCheckout"
-            class="w-full py-3.5 md:py-4 rounded-2xl font-black text-base md:text-lg shadow-lg transition flex items-center justify-center gap-2 cursor-pointer"
+            class="w-full py-3.5 md:py-4 rounded-2xl font-black text-base md:text-lg shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
             :class="canCompleteCheckout
               ? 'bg-emerald-500 hover:bg-emerald-400 active:scale-98 text-slate-950 ring-2 ring-emerald-300/50'
               : 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed'"
@@ -518,7 +518,7 @@
       <div class="max-w-5xl mx-auto space-y-5">
 
         <!-- ★ 1. 担当マスタ設定カード (registerState.sellers) -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 md:p-5 shadow-xs space-y-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 md:p-5 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="text-base md:text-lg font-extrabold text-slate-800 flex items-center gap-2">
@@ -576,7 +576,7 @@
               />
               <button
                 @click="addSeller"
-                class="px-3 py-1.5 bg-violet-600 hover:bg-violet-700 active:scale-95 text-white text-xs font-extrabold rounded-lg shadow-2xs transition cursor-pointer shrink-0"
+                class="px-3 py-1.5 bg-violet-600 hover:bg-violet-700 active:scale-95 text-white text-xs font-extrabold rounded-lg shadow-sm transition cursor-pointer shrink-0"
               >
                 追加
               </button>
@@ -585,7 +585,7 @@
         </div>
         
         <!-- ★ 2. 当日個人追加フォーム (担当選択欄つき) -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 md:p-5 shadow-xs space-y-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 md:p-5 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
             <div>
               <h2 class="text-base md:text-lg font-extrabold text-slate-800 flex items-center gap-2">
@@ -644,7 +644,7 @@
             <div class="sm:col-span-2">
               <button
                 @click="addCustomItem"
-                class="w-full py-2 px-4 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-extrabold text-sm rounded-xl shadow-xs transition cursor-pointer"
+                class="w-full py-2 px-4 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-extrabold text-sm rounded-xl shadow-sm transition cursor-pointer"
               >
                 ＋ 追加する
               </button>
@@ -653,7 +653,7 @@
         </div>
 
         <!-- ★ 3. 全商品の在庫・担当タグ・頒布状況テーブル -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 md:p-5 shadow-xs space-y-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 md:p-5 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="text-base md:text-lg font-extrabold text-slate-800">📦 商品別 担当タグ・在庫・頒布数管理</h2>
@@ -814,19 +814,19 @@
         
         <!-- 全体売上サマリーカード群 -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
             <div class="text-xs font-bold text-slate-500">本日の売上合計</div>
             <div class="text-2xl md:text-3xl font-black font-mono text-blue-700 mt-1">
               ¥{{ totalSalesAmount.toLocaleString() }}
             </div>
           </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
             <div class="text-xs font-bold text-slate-500">総頒布点数</div>
             <div class="text-2xl md:text-3xl font-black font-mono text-slate-900 mt-1">
               {{ totalSoldItemsCount }} <span class="text-sm font-bold text-slate-500">点</span>
             </div>
           </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex items-center justify-between">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between">
             <div>
               <div class="text-xs font-bold text-slate-500">会計完了組数</div>
               <div class="text-2xl md:text-3xl font-black font-mono text-emerald-700 mt-1">
@@ -836,13 +836,13 @@
             <div class="flex flex-col gap-1.5 shrink-0">
               <button
                 @click="copySalesSummaryToClipboard"
-                class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white text-xs font-extrabold rounded-xl shadow-xs transition cursor-pointer"
+                class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white text-xs font-extrabold rounded-xl shadow-sm transition cursor-pointer"
               >
                 📋 レポートコピー
               </button>
               <button
                 @click="downloadSettlementCsv"
-                class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold rounded-xl shadow-xs transition cursor-pointer"
+                class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold rounded-xl shadow-sm transition cursor-pointer"
               >
                 📥 精算CSV保存
               </button>
@@ -853,7 +853,7 @@
         <!-- ★ 決済別売上・現金実査ガイド ＆ 来訪予測数 (v2新機能) -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
           <!-- 決済別・つり銭実査ガイド -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="text-sm font-extrabold text-slate-800">💵 決済方法別 ＆ レジ現金実査</h3>
               <span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">終了後照合</span>
@@ -886,7 +886,7 @@
           </div>
 
           <!-- 自サークルの買い物リスト登録数（来訪予測） -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
             <div class="flex items-center justify-between gap-2">
               <h3 class="text-sm font-extrabold text-slate-800">📊 買い物リスト登録数（来訪予測）</h3>
               <button
@@ -918,7 +918,7 @@
         </div>
 
         <!-- ★ 担当別 売上・頒布数・残数セクション -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 md:p-5 shadow-xs space-y-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 md:p-5 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
@@ -997,7 +997,7 @@
         </div>
 
         <!-- 商品別 頒布内訳 -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 md:p-5 shadow-xs space-y-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 md:p-5 shadow-sm space-y-3">
           <h3 class="text-base font-extrabold text-slate-800">📊 商品別 頒布・売上内訳</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
             <div
@@ -1029,7 +1029,7 @@
         </div>
 
         <!-- 会計ごとの履歴一覧（時刻＋明細＋取消） -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 md:p-5 shadow-xs space-y-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 md:p-5 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-base font-extrabold text-slate-800">🕒 会計履歴（最新順）</h3>
             <span class="text-xs text-slate-500">打ち間違い時は「取消」で在庫・担当別集計が元に戻ります</span>
@@ -1096,7 +1096,7 @@
       class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4"
       @click.self="showQuickAddModal = false"
     >
-      <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-md space-y-4">
         <div class="flex items-center justify-between border-b pb-2.5">
           <h3 class="font-extrabold text-base text-slate-800">➕ 当日商品の個人追加</h3>
           <button @click="showQuickAddModal = false" class="text-slate-400 hover:text-slate-600 text-lg font-bold cursor-pointer">×</button>
@@ -1170,7 +1170,7 @@
     <!-- 会計完了ミニフィードバックトースト -->
     <div
       v-if="checkoutFeedbackText"
-      class="fixed bottom-16 md:bottom-6 left-1/2 -translate-x-1/2 bg-emerald-600 text-white font-extrabold text-sm px-5 py-2.5 rounded-full shadow-xl z-50 flex items-center gap-2 animate-bounce"
+      class="fixed bottom-16 md:bottom-6 left-1/2 -translate-x-1/2 bg-emerald-600 text-white font-extrabold text-sm px-5 py-2.5 rounded-full shadow-md z-50 flex items-center gap-2 animate-bounce"
     >
       <span>✅</span>
       <span>{{ checkoutFeedbackText }}</span>
@@ -1338,11 +1338,11 @@ const SELLER_CHIP_PALETTE = [
 ];
 
 const SELLER_SOLID_PALETTE = [
-  'bg-violet-600 text-white border-violet-700 shadow-2xs',
-  'bg-pink-600 text-white border-pink-700 shadow-2xs',
-  'bg-cyan-600 text-white border-cyan-700 shadow-2xs',
-  'bg-emerald-600 text-white border-emerald-700 shadow-2xs',
-  'bg-amber-600 text-white border-amber-700 shadow-2xs'
+  'bg-violet-600 text-white border-violet-700 shadow-sm',
+  'bg-pink-600 text-white border-pink-700 shadow-sm',
+  'bg-cyan-600 text-white border-cyan-700 shadow-sm',
+  'bg-emerald-600 text-white border-emerald-700 shadow-sm',
+  'bg-amber-600 text-white border-amber-700 shadow-sm'
 ];
 
 const getSellerChipClass = (sellerName) => {
