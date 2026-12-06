@@ -90,6 +90,7 @@ CREATE OR REPLACE FUNCTION public.normalize_x_handle(raw text)
 RETURNS text
 LANGUAGE sql
 IMMUTABLE
+SET search_path = public
 AS $$
   SELECT lower(
     regexp_replace(
@@ -424,8 +425,7 @@ CREATE POLICY "Users can read own auth requests"
   TO authenticated
   USING (
     auth.uid() = user_id
-    OR lower(coalesce(auth.jwt() ->> 'email', '')) LIKE '%admin%'
-    OR lower(coalesce(auth.jwt() ->> 'email', '')) LIKE '%jamj%'
+    OR public.is_admin_user()
   );
 
 -- 申請送信 RPC（一般ログインユーザー）
@@ -468,8 +468,7 @@ SET search_path = public
 AS $$
 DECLARE
   v_uid uuid := auth.uid();
-  v_email text := lower(coalesce(auth.jwt() ->> 'email', ''));
-  v_is_admin boolean := (v_email LIKE '%admin%' OR v_email LIKE '%jamj%');
+  v_is_admin boolean := public.is_admin_user();
   v_req record;
   v_vo_code text;
 BEGIN
@@ -613,3 +612,41 @@ BEGIN
   RETURN jsonb_build_object('ok', true, 'circle_id', p_circle_id, 'revoked_user_id', p_target_user_id);
 END;
 $$;
+
+-- ------------------------------------------------------------------------------
+-- 10. サーバー発行ワンタイム確認コードテーブル (circle_auth_verify_codes / C1対策)
+--     クライアントからの直接読み書きは全拒否し、APIサーバーの service_role のみ操作
+-- ------------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.circle_auth_verify_codes (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  circle_id text NOT NULL,
+  verify_code text NOT NULL,
+  expires_at timestamptz NOT NULL,
+  used_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_circle_auth_verify_codes_lookup
+  ON public.circle_auth_verify_codes (user_id, circle_id, used_at, expires_at DESC);
+
+ALTER TABLE public.circle_auth_verify_codes ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.circle_auth_verify_codes FROM PUBLIC, anon, authenticated;
+
+-- SECURITY DEFINER RPC からの anon 実行権限剥奪
+REVOKE ALL ON FUNCTION public.verify_circle_owner_by_x(text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.verify_circle_owner_by_x(text) TO authenticated;
+REVOKE ALL ON FUNCTION public.create_staff_invite_code(text, integer) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.create_staff_invite_code(text, integer) TO authenticated;
+REVOKE ALL ON FUNCTION public.redeem_staff_invite_code(text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.redeem_staff_invite_code(text) TO authenticated;
+REVOKE ALL ON FUNCTION public.revoke_my_circle_membership(text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.revoke_my_circle_membership(text) TO authenticated;
+REVOKE ALL ON FUNCTION public.submit_circle_auth_request(text, text, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.submit_circle_auth_request(text, text, text) TO authenticated;
+REVOKE ALL ON FUNCTION public.resolve_circle_auth_request(uuid, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.resolve_circle_auth_request(uuid, text) TO authenticated;
+REVOKE ALL ON FUNCTION public.get_my_circle_members(text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.get_my_circle_members(text) TO authenticated;
+REVOKE ALL ON FUNCTION public.owner_revoke_staff_membership(text, uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.owner_revoke_staff_membership(text, uuid) TO authenticated;

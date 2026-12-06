@@ -30,7 +30,7 @@ CREATE POLICY "Circle members can manage register states"
         AND m.circle_id = circle_register_states.circle_id
         AND m.revoked_at IS NULL
     )
-    OR lower(coalesce(auth.jwt() ->> 'email', '')) LIKE 'jamj__otaku@%'
+    OR public.is_admin_user()
   )
   WITH CHECK (
     EXISTS (
@@ -39,7 +39,7 @@ CREATE POLICY "Circle members can manage register states"
         AND m.circle_id = circle_register_states.circle_id
         AND m.revoked_at IS NULL
     )
-    OR lower(coalesce(auth.jwt() ->> 'email', '')) LIKE 'jamj__otaku@%'
+    OR public.is_admin_user()
   );
 
 -- ------------------------------------------------------------------------------
@@ -72,7 +72,7 @@ CREATE POLICY "Circle members can read register events"
         AND m.circle_id = circle_register_events.circle_id
         AND m.revoked_at IS NULL
     )
-    OR lower(coalesce(auth.jwt() ->> 'email', '')) LIKE 'jamj__otaku@%'
+    OR public.is_admin_user()
   );
 
 DROP POLICY IF EXISTS "Circle members can insert own register events" ON public.circle_register_events;
@@ -89,7 +89,7 @@ CREATE POLICY "Circle members can insert own register events"
           AND m.circle_id = circle_register_events.circle_id
           AND m.revoked_at IS NULL
       )
-      OR lower(coalesce(auth.jwt() ->> 'email', '')) LIKE 'jamj__otaku@%'
+      OR public.is_admin_user()
     )
   );
 
@@ -142,7 +142,7 @@ BEGIN
         AND m.circle_id = p_circle_id
         AND m.revoked_at IS NULL
     )
-    OR lower(coalesce(auth.jwt() ->> 'email', '')) LIKE 'jamj__otaku@%'
+    OR public.is_admin_user()
   ) INTO v_allowed;
 
   IF NOT v_allowed THEN
@@ -173,3 +173,6 @@ BEGIN
   );
 END;
 $$;
+
+REVOKE ALL ON FUNCTION public.get_my_circle_demand_stats(text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.get_my_circle_demand_stats(text) TO authenticated;

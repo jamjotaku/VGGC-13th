@@ -38,16 +38,8 @@ CREATE POLICY "Allow admin to insert/update"
   ON public.circle_info
   FOR ALL
   TO authenticated
-  USING (
-    auth.jwt() ->> 'email' IN ('admin@vggc-13th.vercel.app', 'jamj__otaku@vggc-13th.vercel.app', 'admin@vggc.dummy.local', 'jamj__otaku@vggc.dummy.local')
-    OR auth.jwt() ->> 'email' LIKE '%admin%'
-    OR auth.jwt() ->> 'email' LIKE '%jamj%'
-  )
-  WITH CHECK (
-    auth.jwt() ->> 'email' IN ('admin@vggc-13th.vercel.app', 'jamj__otaku@vggc-13th.vercel.app', 'admin@vggc.dummy.local', 'jamj__otaku@vggc.dummy.local')
-    OR auth.jwt() ->> 'email' LIKE '%admin%'
-    OR auth.jwt() ->> 'email' LIKE '%jamj%'
-  );
+  USING (public.is_admin_user())
+  WITH CHECK (public.is_admin_user());
 
 -- ----------------------------------------------------------------------------
 -- 2. shopping_lists (ユーザーごとの買い物リスト・共有設定)

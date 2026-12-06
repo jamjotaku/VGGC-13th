@@ -331,18 +331,26 @@
                     <span class="font-extrabold">⚡ 紐づけ時のXアカウント支配証明:</span> 公式リストに掲載されているサークルのXアカウントで下の一時確認コードをポストし、URLを貼ると即座に紐づけできます（確認後はポスト削除OK／既に別代表が登録済みの場合は競合確認へ回ります）。
                   </div>
 
-                  <!-- Step 1: ワンタイム確認コード -->
+                  <!-- Step 1: ワンタイム確認コード（サーバー発行・有効期限30分） -->
                   <div class="p-3 rounded-xl border border-gray-200 bg-white space-y-2">
                     <div class="flex items-center justify-between gap-2">
-                      <span class="text-xs font-extrabold text-gray-700">確認コード</span>
+                      <span class="text-xs font-extrabold text-gray-700">
+                        確認コード
+                        <span v-if="verifyCodeExpiresAt" class="text-[10px] font-normal text-gray-500 ml-1">
+                          ({{ formatDateTime(verifyCodeExpiresAt) }} まで有効)
+                        </span>
+                      </span>
                       <button @click="refreshVerifyCode"
+                              :disabled="isIssuingCode || !isOnline"
                               type="button"
-                              class="text-[11px] font-bold text-blue-600 hover:underline cursor-pointer">
-                        再生成
+                              class="text-[11px] font-bold text-blue-600 hover:underline disabled:opacity-50 cursor-pointer">
+                        {{ isIssuingCode ? '発行中...' : (verifyCode ? '再発行' : '発行する') }}
                       </button>
                     </div>
                     <div class="flex items-center gap-2 bg-gray-50 border border-gray-300 rounded-xl px-3 py-2">
-                      <span class="font-mono font-black text-sm text-gray-900 flex-1 tracking-wider">{{ verifyCode }}</span>
+                      <span class="font-mono font-black text-sm flex-1 tracking-wider" :class="verifyCode ? 'text-gray-900' : 'text-gray-400 font-sans font-normal text-xs'">
+                        {{ verifyCode || '「発行する」ボタンでサーバー確認コードを発行してください' }}
+                      </span>
                       <button @click="copyText(verifyCode, 'verify')"
                               type="button"
                               class="px-2.5 py-1 rounded-lg bg-gray-800 text-white text-[11px] font-bold cursor-pointer">
@@ -408,7 +416,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { Store, X, Ticket } from 'lucide-vue-next';
 import { supabaseClient } from '../supabase';
 import { EVENT_CONFIG } from '../eventConfig';
@@ -431,7 +439,9 @@ const emit = defineEmits(['close', 'open-standard-auth', 'memberships-updated'])
 
 const mode = ref('owner');
 const ownerAuthMethod = ref('dm');
-const verifyCode = ref(generatePostVerifyCode());
+const verifyCode = ref('');
+const verifyCodeExpiresAt = ref('');
+const isIssuingCode = ref(false);
 const circleSearch = ref('');
 const selectedCircleId = ref('');
 const postUrlInput = ref('');
@@ -447,8 +457,46 @@ const fallbackXHandle = ref('');
 const fallbackNote = ref('');
 const submittedRequestCode = ref('');
 
-const refreshVerifyCode = () => {
-  verifyCode.value = generatePostVerifyCode();
+watch(selectedCircleId, () => {
+  verifyCode.value = '';
+  verifyCodeExpiresAt.value = '';
+});
+
+const refreshVerifyCode = async () => {
+  if (!selectedCircleId.value) {
+    errorMsg.value = '先に対象サークルを選択してください。';
+    return;
+  }
+  if (!props.isOnline) {
+    errorMsg.value = 'オフライン状態では確認コードを発行できません。';
+    return;
+  }
+  errorMsg.value = '';
+  isIssuingCode.value = true;
+  try {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    const res = await fetch('/api/verify-x-post', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {})
+      },
+      body: JSON.stringify({
+        action: 'issue',
+        circleId: selectedCircleId.value
+      })
+    });
+    const data = await res.json();
+    if (!res.ok || !data?.ok || !data?.verifyCode) {
+      throw new Error(data?.message || data?.error || '確認コードの発行に失敗しました。');
+    }
+    verifyCode.value = data.verifyCode;
+    verifyCodeExpiresAt.value = data.expiresAt || '';
+  } catch (err) {
+    errorMsg.value = err.message || '確認コードの発行に失敗しました。';
+  } finally {
+    isIssuingCode.value = false;
+  }
 };
 
 const xPostIntentUrl = computed(() => {
@@ -515,8 +563,8 @@ const verifyOwnerByPostUrl = async () => {
         ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {})
       },
       body: JSON.stringify({
+        action: 'verify',
         postUrl: normalizedUrl,
-        expectedCode: verifyCode.value,
         circleId: selectedCircleId.value
       })
     });
@@ -529,7 +577,8 @@ const verifyOwnerByPostUrl = async () => {
     if (data.mode === 'persisted') {
       successMsg.value = `サークル主として認証されました！(@${data.authorHandle})\n確認用ポストは削除して問題ありません。`;
       postUrlInput.value = '';
-      refreshVerifyCode();
+      verifyCode.value = '';
+      verifyCodeExpiresAt.value = '';
       emit('memberships-updated');
     } else {
       successMsg.value = `投稿の確認に成功しました！\n投稿者: @${data.authorHandle}\n確認コードの一致を確認しました。`;
