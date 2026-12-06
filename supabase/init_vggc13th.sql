@@ -1,10 +1,51 @@
 -- ============================================================================
 -- VGGC 13th Supabase 初期セットアップ SQL
--- 新しい Supabase プロジェクト (VGGC-13th) の SQL Editor で1回実行してください。
+-- 新規 Supabase プロジェクト (VGGC-13th) での推奨実行順:
+--   1. supabase/init_vggc13th.sql (本ファイル: 管理者基盤・基本テーブル)
+--   2. supabase/circle_auth.sql    (サークル認証・確認コード・RPC)
+--   3. supabase/register_v2.sql    (簡易POSレジ v2)
+--   4. supabase/admin_permissions.sql (初期管理者登録・追加管理者RPC)
 -- 冪等 (IF NOT EXISTS / DROP POLICY IF EXISTS) に作成しています。
 -- ============================================================================
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+-- ----------------------------------------------------------------------------
+-- 0. 管理者マスタ (admin_users) & 管理者判定ヘルパー (is_admin_user)
+--    ※ 後続の RLS / RPC が依存するため最初に定義（適用順の循環を解消）
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.admin_users (
+  user_id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  role text NOT NULL DEFAULT 'admin' CHECK (role IN ('owner_admin', 'admin')),
+  x_handle text NOT NULL DEFAULT 'vggc_app_info',
+  display_name text NOT NULL DEFAULT 'VGGC運営管理',
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.admin_users ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Admins can read own admin_users row" ON public.admin_users;
+CREATE POLICY "Admins can read own admin_users row"
+  ON public.admin_users
+  FOR SELECT
+  TO authenticated
+  USING (auth.uid() = user_id);
+
+CREATE OR REPLACE FUNCTION public.is_admin_user()
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.admin_users
+    WHERE user_id = auth.uid()
+  );
+$$;
+
+REVOKE ALL ON FUNCTION public.is_admin_user() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.is_admin_user() TO authenticated;
 
 -- ----------------------------------------------------------------------------
 -- 1. circle_info (サークルマスタ・お品書き・頒布物・タグ・Xアカウント)
@@ -92,13 +133,15 @@ CREATE POLICY "Users can manage own register_data"
   WITH CHECK (auth.uid() = user_id);
 
 -- ----------------------------------------------------------------------------
--- 4. notifications (運営からのお知らせ・緊急告知)
+-- 4. notifications (運営からのお知らせ・緊急告知 / スキーマ正定義)
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS public.notifications (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   title text NOT NULL,
-  content text NOT NULL,
-  type text NOT NULL DEFAULT 'info' CHECK (type IN ('info', 'warning', 'urgent', 'update')),
+  body text NOT NULL,
+  type text NOT NULL DEFAULT 'info' CHECK (type IN ('info', 'success', 'warning', 'urgent', 'feature', 'update', 'official')),
+  category text NOT NULL DEFAULT 'announcement',
+  link_url text,
   is_pinned boolean NOT NULL DEFAULT false,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
@@ -119,16 +162,20 @@ DROP POLICY IF EXISTS "Authenticated users can insert notifications" ON public.n
 CREATE POLICY "Authenticated users can insert notifications"
   ON public.notifications
   FOR INSERT
-  WITH CHECK (auth.role() = 'authenticated');
+  TO authenticated
+  WITH CHECK (public.is_admin_user());
 
 DROP POLICY IF EXISTS "Authenticated users can update notifications" ON public.notifications;
 CREATE POLICY "Authenticated users can update notifications"
   ON public.notifications
   FOR UPDATE
-  USING (auth.role() = 'authenticated');
+  TO authenticated
+  USING (public.is_admin_user())
+  WITH CHECK (public.is_admin_user());
 
 DROP POLICY IF EXISTS "Authenticated users can delete notifications" ON public.notifications;
 CREATE POLICY "Authenticated users can delete notifications"
   ON public.notifications
   FOR DELETE
-  USING (auth.role() = 'authenticated');
+  TO authenticated
+  USING (public.is_admin_user());

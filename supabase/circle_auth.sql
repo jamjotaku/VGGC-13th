@@ -501,7 +501,14 @@ BEGIN
     RETURN jsonb_build_object('ok', true, 'status', 'approved', 'issued_code', v_vo_code);
   END IF;
 
-  -- approve_direct: 申請者の user_id へ直接オーナー権限を付与
+  -- approve_direct: 既存の別アクティブ owner がいれば解除し（競合裁定対応）、申請者の user_id へオーナー権限を付与
+  UPDATE public.circle_memberships
+  SET revoked_at = now(), updated_at = now()
+  WHERE circle_id = v_req.circle_id
+    AND role = 'owner'
+    AND revoked_at IS NULL
+    AND user_id <> v_req.user_id;
+
   INSERT INTO public.circle_memberships (
     user_id, circle_id, role, auth_method, verified_x_handle, verified_at, revoked_at, updated_at
   )

@@ -20,7 +20,7 @@
         </div>
         <div>
           <label class="font-bold text-slate-600 block mb-1">本文</label>
-          <textarea v-model="form.content" rows="4" placeholder="参加者へのお知らせ内容を入力..."
+          <textarea v-model="form.body" rows="4" placeholder="参加者へのお知らせ内容を入力..."
                     class="w-full p-3 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500"></textarea>
         </div>
         <label class="flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
@@ -28,7 +28,7 @@
           <span>上部固定（ピン留め）にする</span>
         </label>
         <button @click="createNotification"
-                :disabled="isSubmitting || !form.title.trim() || !form.content.trim()"
+                :disabled="isSubmitting || !form.title.trim() || !form.body.trim()"
                 class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white font-extrabold cursor-pointer transition">
           {{ isSubmitting ? '配信中...' : '📢 お知らせを投稿する' }}
         </button>
@@ -64,7 +64,7 @@
               </button>
             </div>
           </div>
-          <p class="text-xs text-slate-600 whitespace-pre-line">{{ n.content }}</p>
+          <p class="text-xs text-slate-600 whitespace-pre-line">{{ n.body || n.content }}</p>
         </div>
         <div v-if="notifications.length === 0" class="text-center py-8 text-xs text-slate-400">
           配信済みのお知らせはありません
@@ -82,7 +82,7 @@ const emit = defineEmits(['toast']);
 
 const notifications = ref([]);
 const isSubmitting = ref(false);
-const form = ref({ title: '', content: '', type: 'info', is_pinned: false });
+const form = ref({ title: '', body: '', type: 'info', is_pinned: false });
 
 const fetchNotifications = async () => {
   const { data, error } = await supabaseClient
@@ -100,12 +100,13 @@ const createNotification = async () => {
   try {
     const { error } = await supabaseClient.from('notifications').insert({
       title: form.value.title.trim(),
-      content: form.value.content.trim(),
+      body: form.value.body.trim(),
       type: form.value.type,
+      category: 'announcement',
       is_pinned: form.value.is_pinned
     });
     if (error) throw error;
-    form.value = { title: '', content: '', type: 'info', is_pinned: false };
+    form.value = { title: '', body: '', type: 'info', is_pinned: false };
     emit('toast', 'お知らせを配信しました！', 'success');
     await fetchNotifications();
   } catch (err) {
