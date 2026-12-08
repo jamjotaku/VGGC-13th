@@ -421,7 +421,6 @@ import { Store, X, Ticket } from 'lucide-vue-next';
 import { supabaseClient } from '../supabase';
 import { EVENT_CONFIG } from '../eventConfig';
 import {
-  generatePostVerifyCode,
   normalizeXPostUrl,
   normalizeInviteCode,
   getAuthMethodLabel

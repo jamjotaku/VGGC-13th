@@ -5,7 +5,9 @@ import { fileURLToPath } from 'node:url';
 import {
   aggregateTransactions,
   mergeTransactionsWithCloudEvents,
-  buildRegisterSettlementCsv
+  buildRegisterSettlementCsv,
+  removeSyncedPendingEvents,
+  shouldClearPendingSync
 } from '../src/utils/registerV2.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -111,5 +113,26 @@ for (const token of [
   assert.ok(sql.includes(token), `Missing SQL definition: ${token}`);
 }
 console.log('  ✅ [PASS] supabase/register_v2.sql のテーブル・RLS・RPC 定義検証');
+
+// 5. H3回帰テスト: 送信中(await中)に追加された pending イベントが消えないこと & revision 不一致で hasPendingSync をクリアしないこと
+const initialPending = [
+  { id: 'ev_1', event_type: 'checkout', payload: { total: 1000 } },
+  { id: 'ev_2', event_type: 'checkout', payload: { total: 2000 } }
+];
+const snapshotSentIds = initialPending.map(ev => ev.id);
+// await 中に新規イベント ev_3 が追加された状態をシミュレート
+const pendingDuringAwait = [
+  ...initialPending,
+  { id: 'ev_3', event_type: 'checkout', payload: { total: 500 } }
+];
+const remainingPending = removeSyncedPendingEvents(pendingDuringAwait, snapshotSentIds);
+assert.deepEqual(
+  remainingPending.map(ev => ev.id),
+  ['ev_3'],
+  'await 中に追加された ev_3 が送信完了後も pending に残ること'
+);
+assert.equal(shouldClearPendingSync(10, 10), true);
+assert.equal(shouldClearPendingSync(10, 11), false);
+console.log('  ✅ [PASS] H3回帰テスト（送信中追加イベント保持・revision不一致時未同期維持）');
 
 console.log('✅ 全ての簡易POSレジ v2 テストに合格しました！');

@@ -162,3 +162,18 @@ export function buildRegisterSettlementCsv({ circleLabel = '', transactions = []
 
   return '\uFEFF' + lines.join('\r\n');
 }
+
+/**
+ * 送信済みイベントIDだけを pending リストから除去し、await 中に追加されたイベントを保持する (H3対策)
+ */
+export function removeSyncedPendingEvents(currentPending, sentIds) {
+  const sentSet = new Set(Array.isArray(sentIds) ? sentIds : []);
+  return (Array.isArray(currentPending) ? currentPending : []).filter(ev => !sentSet.has(ev?.id));
+}
+
+/**
+ * 同期開始時点と現在時点の revision が一致する場合のみ hasPendingSync をクリアできる (H3対策)
+ */
+export function shouldClearPendingSync(startRevision, currentRevision) {
+  return Number(startRevision) === Number(currentRevision);
+}

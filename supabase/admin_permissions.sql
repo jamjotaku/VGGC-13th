@@ -272,3 +272,13 @@ BEGIN
   );
 END;
 $$;
+
+-- SECURITY DEFINER RPC からの anon 実行権限剥奪（authenticated のみに限定）
+REVOKE ALL ON FUNCTION public.is_admin_user() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.is_admin_user() TO authenticated;
+REVOKE ALL ON FUNCTION public.resolve_circle_auth_request(uuid, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.resolve_circle_auth_request(uuid, text) TO authenticated;
+REVOKE ALL ON FUNCTION public.admin_create_circle_invite_code(text, text, integer) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.admin_create_circle_invite_code(text, text, integer) TO authenticated;
+REVOKE ALL ON FUNCTION public.admin_reassign_circle_membership(text, text, text, boolean) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.admin_reassign_circle_membership(text, text, text, boolean) TO authenticated;

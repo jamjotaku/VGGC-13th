@@ -1184,7 +1184,9 @@ import { supabaseClient } from '../supabase';
 import {
   aggregateTransactions,
   mergeTransactionsWithCloudEvents,
-  buildRegisterSettlementCsv
+  buildRegisterSettlementCsv,
+  removeSyncedPendingEvents,
+  shouldClearPendingSync
 } from '../utils/registerV2';
 import { EVENT_CONFIG } from '../eventConfig';
 import ChangeTableWidget from './ChangeTableWidget.vue';
@@ -2197,9 +2199,11 @@ const scheduleCloudSync = () => {
 };
 
 const pushPendingEventsToV2 = async () => {
-  if (!props.user || !props.isOnline || pendingRegisterEvents.value.length === 0) return;
+  if (!props.user || !props.isOnline || pendingRegisterEvents.value.length === 0) return true;
+  const snapshot = [...pendingRegisterEvents.value];
+  const sentIds = snapshot.map(ev => ev.id);
   try {
-    const rows = pendingRegisterEvents.value.map(ev => ({
+    const rows = snapshot.map(ev => ({
       id: ev.id,
       circle_id: props.circleId,
       user_id: props.user.id,
@@ -2211,22 +2215,28 @@ const pushPendingEventsToV2 = async () => {
       .from('circle_register_events')
       .upsert(rows, { onConflict: 'id', ignoreDuplicates: true });
     if (!error) {
-      pendingRegisterEvents.value = [];
+      pendingRegisterEvents.value = removeSyncedPendingEvents(pendingRegisterEvents.value, sentIds);
+      return true;
     }
+    console.warn('circle_register_events sync deferred:', error);
+    return false;
   } catch (e) {
-    // v2 テーブル未作成環境では安全にスキップ
+    console.warn('circle_register_events sync exception:', e);
+    return false;
   }
 };
 
 const pushStateToCloud = async () => {
   if (!props.user || !props.isOnline) return;
   isSyncing.value = true;
+  const startRevision = registerState.value.revision;
   try {
-    await pushPendingEventsToV2();
+    const eventsOk = await pushPendingEventsToV2();
 
     // v2 共有マスタ (circle_register_states) への同期
+    let statesError = null;
     try {
-      await supabaseClient
+      const res = await supabaseClient
         .from('circle_register_states')
         .upsert({
           circle_id: props.circleId,
@@ -2240,7 +2250,13 @@ const pushStateToCloud = async () => {
           updated_by: props.user.id,
           updated_at: new Date().toISOString()
         }, { onConflict: 'circle_id' });
-    } catch (e) {}
+      statesError = res?.error || null;
+      if (statesError) {
+        console.warn('circle_register_states sync deferred:', statesError);
+      }
+    } catch (e) {
+      statesError = e;
+    }
 
     // v1 互換 (register_data) への同期
     const payload = {
@@ -2263,11 +2279,13 @@ const pushStateToCloud = async () => {
     const timeoutPromise = new Promise(resolve => setTimeout(() => resolve({ error: 'TIMEOUT' }), 3500));
     const { error } = await Promise.race([upsertPromise, timeoutPromise]);
 
-    if (!error) {
-      hasPendingSync.value = false;
+    if (eventsOk && !statesError && !error) {
+      if (shouldClearPendingSync(startRevision, registerState.value.revision)) {
+        hasPendingSync.value = false;
+      }
       saveToLocalCache();
     } else {
-      console.warn('Register cloud sync deferred:', error);
+      console.warn('Register cloud sync deferred:', error || statesError || 'pending_events_failed');
     }
   } catch (e) {
     console.warn('Register cloud sync exception:', e);

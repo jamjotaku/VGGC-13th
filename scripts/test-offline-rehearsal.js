@@ -8,6 +8,7 @@
 
 import fs from 'fs';
 import path from 'path';
+import { resolveShoppingListSync, shouldSyncOnAuthEvent } from '../src/utils/shoppingSync.js';
 
 console.log('======================================================================');
 console.log('🏆 VGGC 12th イベント当日（2026-11-14）実地リハーサル＆オフラインストレステスト');
@@ -644,6 +645,41 @@ const afterPcLogin = simLoadCloudList(userB, pcListForUserB);
 assert(
   Boolean(afterPcLogin[circles[1].circle_id]) && Boolean(mockShoppingListsTable.get(userB).list_data[circles[1].circle_id]),
   '初回同期データ消失防止: クラウドが空でローカルにリストがある場合はローカルを採用してクラウドへupsertすること'
+);
+
+// ケース4 (H2回帰): 非空・古いクラウド × 新しいローカル でローカルの変更が消えずクラウドへ保存されること
+const olderCloudList = {
+  [circles[0].circle_id]: { priority: 'B', price: '1000', bought: false, soldout: false }
+};
+const newerLocalList = {
+  [circles[0].circle_id]: { priority: 'S', price: '1500', bought: true, soldout: false },
+  [circles[2].circle_id]: { priority: 'A', price: '2000', bought: false, soldout: false }
+};
+const h2DecisionLocalWins = resolveShoppingListSync({
+  localData: newerLocalList,
+  localUpdatedAt: '2026-12-08T12:05:00.000Z',
+  cloudData: olderCloudList,
+  cloudUpdatedAt: '2026-12-08T12:00:00.000Z',
+  isListDataEmpty
+});
+assert(
+  h2DecisionLocalWins === 'push_local',
+  'H2回帰テスト: 非空・古いクラウド × 新しいローカル ではローカルが採用され上書き消失しないこと'
+);
+
+// ケース5 (H2回帰): クラウドが新しい場合はクラウドが採用され、TOKEN_REFRESHED では再同期しないこと
+const h2DecisionCloudWins = resolveShoppingListSync({
+  localData: newerLocalList,
+  localUpdatedAt: '2026-12-08T12:00:00.000Z',
+  cloudData: olderCloudList,
+  cloudUpdatedAt: '2026-12-08T12:10:00.000Z',
+  isListDataEmpty
+});
+assert(
+  h2DecisionCloudWins === 'use_cloud' &&
+    shouldSyncOnAuthEvent('SIGNED_IN') === true &&
+    shouldSyncOnAuthEvent('TOKEN_REFRESHED') === false,
+  'H2回帰テスト: クラウドが新しい場合はクラウドを採用し、TOKEN_REFRESHED では loadCloudList を再実行しないこと'
 );
 
 // ----------------------------------------------------------------------

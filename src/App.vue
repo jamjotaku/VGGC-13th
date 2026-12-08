@@ -1895,6 +1895,7 @@ import { getCircleItemKey, getCircleItemDisplayName, resolveSavedItemKey, calcul
 import { matchesCircleQueryAndTags, aggregateCircleTagsFromItems } from './utils/itemTags';
 import { ENABLE_TEST_MODE, isTestModeActive, exitTestMode, getTestStorageKey, generateMockEventData } from './utils/testMode';
 import { accordionTransition } from './utils/motionHelpers';
+import { resolveShoppingListSync, shouldSyncOnAuthEvent } from './utils/shoppingSync';
 import {
   Bell,
   Store,
@@ -1919,6 +1920,8 @@ import {
 
         const isTestMode = isTestModeActive();
         const ACTIVE_STORAGE_KEY = isTestMode ? getTestStorageKey('saved_list') : STORAGE_KEY;
+        const ACTIVE_UPDATED_AT_KEY = `${ACTIVE_STORAGE_KEY}_updated_at`;
+        let isApplyingRemoteList = false;
 
         // ★ サークル参加モード（簡易レジ v1 + 汎用サークル認証連携）
         const REGISTER_CIRCLE_ID = EVENT_CONFIG.register.defaultCircleId;
@@ -2918,7 +2921,7 @@ import {
           activeTab.value = 'map';
         };
 
-        const saveToCloud = async (newVal) => {
+        const saveToCloud = async (newVal, updatedAtIso = new Date().toISOString()) => {
           if (isTestMode || !user.value || !isOnline.value || isReadOnly.value) return; 
           clearTimeout(saveTimeout); isSaving.value = true;
           saveTimeout = setTimeout(async () => {
@@ -2926,7 +2929,7 @@ import {
               const payload = {
                 user_id: user.value.id,
                 list_data: newVal,
-                updated_at: new Date().toISOString()
+                updated_at: updatedAtIso
               };
               const upsertPromise = supabaseClient
                 .from('shopping_lists')
@@ -3003,8 +3006,8 @@ import {
               .order('created_at', { ascending: false });
 
             const { data, error } = await Promise.race([fetchPromise, timeoutPromise]);
-            if (!error && data && data.length > 0) {
-              // タイムラインのローカル通知とクラウド通知をマージ
+            if (!error && Array.isArray(data)) {
+              // タイムラインのローカル通知とクラウド通知をマージ（クラウド0件時は古いキャッシュもクリア）
               const timelineNotifs = notifications.value.filter(n => n.category === 'timeline');
               const merged = [...timelineNotifs];
               data.forEach(cloudItem => {
@@ -3142,7 +3145,12 @@ import {
             // ★ テストモード時はローカル専用キーからのみ復元し Supabase Auth / 同期を完全バイパス
             const stored = localStorage.getItem(ACTIVE_STORAGE_KEY);
             if (stored) {
-              try { savedList.value = JSON.parse(stored); syncFreeMemoFromState(); } catch (e) {}
+              try {
+                isApplyingRemoteList = true;
+                savedList.value = JSON.parse(stored);
+                syncFreeMemoFromState();
+                nextTick(() => { isApplyingRemoteList = false; });
+              } catch (e) { isApplyingRemoteList = false; }
             }
           } else if (sharedListId) {
             isReadOnly.value = true;
@@ -3152,7 +3160,12 @@ import {
             // ★ Local-First: まずローカルストレージから即座に復元 (0ms・オフラインでも即時表示)
             const stored = localStorage.getItem(ACTIVE_STORAGE_KEY);
             if (stored) {
-              try { savedList.value = JSON.parse(stored); syncFreeMemoFromState(); } catch (e) {}
+              try {
+                isApplyingRemoteList = true;
+                savedList.value = JSON.parse(stored);
+                syncFreeMemoFromState();
+                nextTick(() => { isApplyingRemoteList = false; });
+              } catch (e) { isApplyingRemoteList = false; }
             }
 
             try {
@@ -3171,7 +3184,9 @@ import {
             supabaseClient.auth.onAuthStateChange(async (event, session) => {
               const currentUser = session?.user || null;
               user.value = currentUser;
-              if (currentUser && !isReadOnly.value && isOnline.value) loadCloudList(currentUser.id);
+              if (currentUser && !isReadOnly.value && isOnline.value && shouldSyncOnAuthEvent(event)) {
+                loadCloudList(currentUser.id);
+              }
             });
           }
 
@@ -3313,6 +3328,19 @@ import {
           }
         };
 
+        const applySavedListSilently = (nextList, updatedAtIso = '') => {
+          isApplyingRemoteList = true;
+          savedList.value = nextList;
+          syncFreeMemoFromState();
+          localStorage.setItem(ACTIVE_STORAGE_KEY, JSON.stringify(nextList));
+          if (updatedAtIso) {
+            localStorage.setItem(ACTIVE_UPDATED_AT_KEY, updatedAtIso);
+          }
+          nextTick(() => {
+            isApplyingRemoteList = false;
+          });
+        };
+
         let isCloudListLoading = false;
         const loadCloudList = async (userId) => {
           if (!userId || isCloudListLoading) return;
@@ -3331,15 +3359,20 @@ import {
 
             if (data && !error) {
               const cloudData = data.list_data || {};
-              const cloudIsEmpty = isListDataEmpty(cloudData);
+              const localUpdatedAt = localStorage.getItem(ACTIVE_UPDATED_AT_KEY) || '';
+              const decision = resolveShoppingListSync({
+                localData,
+                localUpdatedAt,
+                cloudData,
+                cloudUpdatedAt: data.updated_at || '',
+                isListDataEmpty,
+              });
 
-              // 初回同期時のデータ消失防止: クラウドが空({})でローカルにリストがある場合はローカルを採用してクラウドへ保存
-              if (cloudIsEmpty && localHasData) {
-                savedList.value = localData;
+              if (decision === 'push_local') {
                 isPublic.value = Boolean(data.is_public);
                 listId.value = data.id;
-                syncFreeMemoFromState();
-                const nowIso = new Date().toISOString();
+                const nowIso = localUpdatedAt || new Date().toISOString();
+                applySavedListSilently(localData, nowIso);
                 const { data: upserted, error: upsertErr } = await supabaseClient
                   .from('shopping_lists')
                   .upsert({ user_id: userId, list_data: localData, updated_at: nowIso }, { onConflict: 'user_id' })
@@ -3354,10 +3387,9 @@ import {
                     .eq('user_id', userId);
                 }
               } else {
-                savedList.value = cloudData;
                 isPublic.value = Boolean(data.is_public);
                 listId.value = data.id;
-                syncFreeMemoFromState();
+                applySavedListSilently(cloudData, data.updated_at || new Date().toISOString());
               }
             } else if (!error || error.code === 'PGRST116') {
               // 行が存在しない場合（.single() の 0行エラー PGRST116）はローカルの内容を初期値として新規行を作成
@@ -3369,10 +3401,9 @@ import {
                 .select()
                 .maybeSingle();
               if (!upsertErr && newData) {
-                savedList.value = newData.list_data || initialData;
                 isPublic.value = Boolean(newData.is_public);
                 listId.value = newData.id;
-                syncFreeMemoFromState();
+                applySavedListSilently(newData.list_data || initialData, newData.updated_at || nowIso);
               } else {
                 // UNIQUE 制約未適用環境 (42P10) 等のフォールバックとして insert を実行
                 const { data: insertedData } = await supabaseClient
@@ -3381,10 +3412,9 @@ import {
                   .select()
                   .single();
                 if (insertedData) {
-                  savedList.value = insertedData.list_data || initialData;
                   isPublic.value = Boolean(insertedData.is_public);
                   listId.value = insertedData.id;
-                  syncFreeMemoFromState();
+                  applySavedListSilently(insertedData.list_data || initialData, insertedData.updated_at || nowIso);
                 }
               }
             }
@@ -3397,9 +3427,11 @@ import {
 
         let saveTimeout = null;
         watch(savedList, (newVal) => {
-          if (isReadOnly.value) return; 
+          if (isReadOnly.value || isApplyingRemoteList) return; 
+          const nowIso = new Date().toISOString();
           localStorage.setItem(ACTIVE_STORAGE_KEY, JSON.stringify(newVal));
-          saveToCloud(newVal);
+          localStorage.setItem(ACTIVE_UPDATED_AT_KEY, nowIso);
+          saveToCloud(newVal, nowIso);
         }, { deep: true });
 
         watch(freeMemoText, (newText) => {

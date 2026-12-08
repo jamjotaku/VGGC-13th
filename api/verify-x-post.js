@@ -279,17 +279,8 @@ export default async function handler(req, res) {
       });
     }
 
-    // 4. ワンタイム消費（同時リクエストによるコード再利用を防止）
-    const consumed = await consumeVerifyCode(supabaseUrl, serviceRoleKey, dbCodeRow.id, nowIso);
-    if (!consumed) {
-      return res.status(409).json({
-        ok: false,
-        error: 'VERIFY_CODE_ALREADY_USED',
-        message: 'この確認コードは既に使用済みです。新しい確認コードを発行してください。'
-      });
-    }
-
-    // 5. 既存の別アクティブ owner がいる場合は先取り競合として自動保留（claim_conflict 起票）
+    // 4. 既存の別アクティブ owner がいる場合は先取り競合として自動保留（claim_conflict 起票）
+    //    ※ 競合時は確認コードを消費しない（VO コード経路と対称にし、利用者の再発行負担を防ぐ）
     const conflictRes = await fetch(
       `${supabaseUrl}/rest/v1/circle_memberships?circle_id=eq.${encodeURIComponent(circleId)}&role=eq.owner&revoked_at=is.null&select=user_id`,
       { headers: serviceHeaders(serviceRoleKey) }
@@ -317,6 +308,16 @@ export default async function handler(req, res) {
         requestCode: reqCode,
         authorHandle: check.authorHandle,
         message: `このサークルは既に別の代表アカウントで紐づけ済みのため自動確定を保留しました（受付番号: ${reqCode}）。運営側で確認・裁定します。`
+      });
+    }
+
+    // 5. 紐づけ成立直前にワンタイム消費（同時リクエストによるコード再利用を防止）
+    const consumed = await consumeVerifyCode(supabaseUrl, serviceRoleKey, dbCodeRow.id, nowIso);
+    if (!consumed) {
+      return res.status(409).json({
+        ok: false,
+        error: 'VERIFY_CODE_ALREADY_USED',
+        message: 'この確認コードは既に使用済みです。新しい確認コードを発行してください。'
       });
     }
 
